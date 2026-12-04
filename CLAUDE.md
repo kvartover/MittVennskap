@@ -1,3 +1,21 @@
+# Oppstart
+Når jeg starter med «Hei», «God morgen», «God dag», «God kveld» eller «Hola»:
+1. Les denne filen, README.md og LOGG.md (siste oppføring først).
+2. Se gjennom prosjektets filer og mapper.
+3. Sjekk `git status` og de siste commitene.
+4. Gi en kort oppsummering: hva prosjektet er, hva som er gjort sist, og om noe er uferdig eller ikke pushet.
+5. Spør hva vi skal jobbe med i dag. Ikke start på noe før jeg svarer.
+
+# Avslutning
+Når jeg sier «Takk for i dag», «Hade», «Snakkes» eller «Jeg logger av»:
+1. Legg en ny oppføring øverst i LOGG.md med dato og:
+   - **Gjort:** hva vi har gjort i dag.
+   - **Status:** hvor vi står nå, inkludert noe uferdig.
+   - **Neste:** hva vi skal fortsette med neste gang.
+   - **Åpne spørsmål:** beslutninger som venter på meg (hvis noen).
+2. Commit alle endringer og push til GitHub. Her trenger du ikke spørre først.
+3. Gi meg en kort oppsummering og bekreft at alt er pushet.
+
 # Arbeidsregler
 
 ## Kommunikasjon
