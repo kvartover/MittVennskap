@@ -39,6 +39,35 @@ En privat app der venner låner hverandres ting – gratis. Vi har mye i skapene
 - Svært viktig.
 - Moderne, rent og intuitivt. Ikke rotete.
 - Mørk og lys modus.
+- Designforslag (lerret): https://claude.ai/artifact/FHirFZ7MBHVgNdmyNz57cF
+
+### Navn og logo
+- Appen heter **vennskap** – alltid med små bokstaver.
+- Logo i skrifttypen Palanquin Dark.
+
+### Stil
+- Dansk design: rolig, luftig, varmt og funksjonelt.
+- Lav kontrast. Ingenting skal rope.
+- Leken stemning («fot-bøyd-bak»): små sprett når man trykker.
+- Vennlig, uformell tone, f.eks. «Lån den!», «Ute på eventyr», «Ikke nå».
+
+### Skrift
+- Logo: Palanquin Dark.
+- Alt annet: Inter. Overskrifter halvfete (600), ikke fete.
+
+### Farger (kan endres)
+| | Lys modus | Mørk modus |
+|---|---|---|
+| Bakgrunn | #F7F5F1 (varm offwhite) | #141316 |
+| Flater | #FFFFFF | #1E1C21 |
+| Tekst | #2B2A2E | #EEEAF2 |
+| Dempet tekst | #6B6870 | #A6A1AD |
+| Linjer | #E9E5DF | #2C2930 |
+| Knapper (lavendel) | #D6CDE6 med tekst #2E2840 | #B8ABD6 med tekst #1C1729 |
+| Aksent i tekst/ikoner | #6E5F94 | #B8ABD6 |
+| Lys lavendel (merkelapper) | #ECE7F4 | #2A2536 |
+
+Andre fargeforslag som ble vurdert (ligger på lerretet under «Fargeforslag»): støvrosa, salvie, sand, duskblå. Før det: korall, fiolett, kobolt, bringebær og solgul – forkastet fordi de hadde for mye kontrast.
 
 ## Ikke avklart
 - Hvordan ansvar løses. Forslag: eierens vilkår per ting, som låner bekrefter ved forespørsel.
