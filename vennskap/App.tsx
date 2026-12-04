@@ -1,25 +1,36 @@
+import { useEffect, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View, useColorScheme } from 'react-native';
+import { View } from 'react-native';
+import { useFonts, PalanquinDark_600SemiBold } from '@expo-google-fonts/palanquin-dark';
+import type { Session } from '@supabase/supabase-js';
+import { supabase } from './lib/supabase';
+import { useTheme } from './lib/theme';
+import LoginScreen from './screens/LoginScreen';
+import HomeScreen from './screens/HomeScreen';
 
 export default function App() {
-  const dark = useColorScheme() === 'dark';
+  const t = useTheme();
+  const [fontsLoaded] = useFonts({ PalanquinDark_600SemiBold });
+  const [session, setSession] = useState<Session | null>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setReady(true);
+    });
+    const { data } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  if (!fontsLoaded || !ready) {
+    return <View style={{ flex: 1, backgroundColor: t.bg }} />;
+  }
 
   return (
-    <View style={[styles.container, { backgroundColor: dark ? '#141316' : '#F7F5F1' }]}>
-      <Text style={[styles.logo, { color: dark ? '#B8ABD6' : '#6E5F94' }]}>vennskap</Text>
+    <>
+      {session ? <HomeScreen session={session} /> : <LoginScreen />}
       <StatusBar style="auto" />
-    </View>
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logo: {
-    fontSize: 32,
-    fontWeight: '600',
-  },
-});

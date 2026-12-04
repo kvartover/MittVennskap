@@ -4,7 +4,8 @@ Når jeg starter med «Hei», «God morgen», «God dag», «God kveld» eller �
 2. Se gjennom prosjektets filer og mapper.
 3. Sjekk `git status` og de siste commitene.
 4. Gi en kort oppsummering: hva prosjektet er, hva som er gjort sist, og om noe er uferdig eller ikke pushet.
-5. Spør hva vi skal jobbe med i dag. Ikke start på noe før jeg svarer.
+5. Minn meg på: appen startes med `npm start` fra MittVennskap-mappen.
+6. Spør hva vi skal jobbe med i dag. Ikke start på noe før jeg svarer.
 
 # Avslutning
 Når jeg sier «Takk for i dag», «Hade», «Snakkes» eller «Jeg logger av»:

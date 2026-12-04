@@ -1,0 +1,67 @@
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { signInWithGoogle } from '../lib/auth';
+import { logoFont, useTheme } from '../lib/theme';
+
+export default function LoginScreen() {
+  const t = useTheme();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function google() {
+    setBusy(true);
+    setError(null);
+    try {
+      await signInWithGoogle();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Noe gikk galt. Prøv igjen.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <View style={[styles.container, { backgroundColor: t.bg }]}>
+      <View style={styles.top}>
+        <Text style={[styles.logo, { color: t.accent }]}>vennskap</Text>
+        <Text style={[styles.tagline, { color: t.muted }]}>Lån fine ting av vennene dine</Text>
+      </View>
+
+      <View style={styles.bottom}>
+        <Pressable
+          onPress={google}
+          disabled={busy}
+          accessibilityRole="button"
+          style={({ pressed }) => [
+            styles.button,
+            { backgroundColor: t.fill, transform: [{ scale: pressed ? 0.96 : 1 }] },
+          ]}
+        >
+          {busy ? (
+            <ActivityIndicator color={t.onFill} />
+          ) : (
+            <Text style={[styles.buttonText, { color: t.onFill }]}>Fortsett med Google</Text>
+          )}
+        </Pressable>
+
+        {error && <Text style={[styles.error, { color: t.text }]}>{error}</Text>}
+
+        <Text style={[styles.small, { color: t.muted }]}>
+          Profilen din er privat. Bare vennene dine ser den.
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, paddingHorizontal: 24, paddingTop: 120, paddingBottom: 56 },
+  top: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
+  logo: { fontFamily: logoFont, fontSize: 48, lineHeight: 56 },
+  tagline: { fontSize: 16 },
+  bottom: { gap: 16 },
+  button: { height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
+  buttonText: { fontSize: 16, fontWeight: '600' },
+  error: { fontSize: 14, textAlign: 'center' },
+  small: { fontSize: 13, textAlign: 'center' },
+});

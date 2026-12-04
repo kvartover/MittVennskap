@@ -2,6 +2,25 @@
 
 Nyeste oppføring øverst.
 
+## 2026-12-04 (kveld)
+- **Gjort:**
+  - Intervju om appen. Beskrivelse og designvalg skrevet i README. Appen heter **vennskap** (små bokstaver).
+  - Designforslag på lerret: https://claude.ai/artifact/FHirFZ7MBHVgNdmyNz57cF (feed, ting, låneforespørsel, lån, legg ut, profil, venner, chat + fargeforslag). Valgt: lavendel, dansk preg, Palanquin Dark i logo, Inter ellers.
+  - Valgt teknologi: React Native med Expo + Supabase (EU). Sikkerhet og GDPR lagt inn som øverste regel i CLAUDE.md.
+  - Expo-prosjekt i `vennskap/`. Appen kjører på mobilen via Expo Go.
+  - Supabase-prosjekt opprettet (EU). Databasen satt opp med tilgangsregler (`vennskap/supabase/migrations/001_oppsett.sql`) – testet at ikke-innloggede blokkeres.
+  - Google-innlogging: satt opp i Google Cloud og Supabase. Kode for innloggingsskjerm og midlertidig hjemskjerm skrevet.
+  - Snarvei: `npm start` fra MittVennskap-mappen.
+- **Status:** Innloggingsskjermen vises på mobilen. Google-innlogging er **ikke testet ennå**.
+- **Neste:**
+  1. Sjekk at Redirect URLs (`vennskap://**` og `exp://**`) er lagt inn i Supabase → Authentication → URL Configuration.
+  2. Test «Fortsett med Google» på mobilen.
+  3. Apple-innlogging (krever Apple-utviklerkonto, 99 USD/år).
+  4. Begynne å bygge feeden.
+- **Åpne spørsmål:**
+  - Har du (eller skal du kjøpe) Apple-utviklerkonto?
+  - Et gammelt Supabase-prosjekt med «vennskap-rester» finnes – sjekk og slett ved anledning.
+
 ## 2026-12-04
 - **Gjort:** Koblet prosjektet til GitHub (kvartover/MittVennskap). Laget CLAUDE.md med arbeidsregler, oppstartsrutine og avslutningsrutine. Opprettet LOGG.md (nye oppføringer legges øverst, gamle beholdes).
 - **Status:** Bare oppsett er på plass. Ingen kode ennå.

@@ -20,6 +20,10 @@ En privat app der venner låner hverandres ting – gratis. Vi har mye i skapene
 - Logg inn med Apple.
 - Logg inn med Google.
 
+## Før lansering (huskeliste)
+- Fjern `exp://**` fra Redirect URLs i Supabase (brukes bare til testing i Expo Go).
+- Google: publiser appen i Google Auth Platform (i dag bare testbrukere).
+
 ## Venner
 - Private profiler. Full kontroll over hvem man er venn med.
 - Legge til venner via søk + venneforespørsel, eller invitasjonslenke.

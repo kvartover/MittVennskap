@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "scripts": {
+    "start": "cd vennskap && npx expo start"
+  }
+}
