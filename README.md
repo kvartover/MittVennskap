@@ -6,6 +6,20 @@ En privat app der venner låner hverandres ting – gratis. Vi har mye i skapene
 - iPhone og Android.
 - Første versjon: test med venner.
 
+## Teknologi
+- App: React Native med Expo (én kode for iPhone og Android).
+- Backend: Supabase (innlogging, database, bilder, sanntidschat). Data lagres i EU.
+
+## Sikkerhet og personvern
+- Brukernes sikkerhet og personvern (GDPR) er viktigst og skal aldri gå på kompromiss.
+- Tilgangsregler i databasen: man ser bare det man har lov til (f.eks. bare venners ting).
+- Private bilder – bare venner har tilgang.
+- Minst mulig data om brukerne. Brukere kan slette konto og alle data.
+
+## Innlogging
+- Logg inn med Apple.
+- Logg inn med Google.
+
 ## Venner
 - Private profiler. Full kontroll over hvem man er venn med.
 - Legge til venner via søk + venneforespørsel, eller invitasjonslenke.

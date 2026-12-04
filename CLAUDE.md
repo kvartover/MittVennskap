@@ -37,6 +37,14 @@ Når jeg sier «Takk for i dag», «Hade», «Snakkes» eller «Jeg logger av»:
 - Gjør det jeg ba om – ikke mer. Ingen «mens jeg var i gang»-endringer.
 - Ikke endre stil, struktur, navn eller oppsett uten at jeg har bedt om det.
 
+## Sikkerhet og personvern (aller viktigst)
+- Brukernes sikkerhet og personvern (GDPR) går foran alt annet – også enkelhet, fart og utseende. Aldri kompromiss.
+- Tilgangsregler (Row Level Security) på alle tabeller fra første dag. Test at de virker.
+- Bilder lagres privat – bare venner får tilgang.
+- Hemmelige nøkler skal aldri ligge i appen eller på GitHub.
+- Lagre minst mulig om brukerne. Data lagres i EU. Brukere skal kunne slette konto og alle data.
+- Si alltid tydelig fra når noe gjelder sikkerhet eller personvern.
+
 ## Hold det enkelt (veldig viktig)
 - Velg den enkleste løsningen som fungerer.
 - Ingen ekstra lag, abstraksjoner, verktøy eller avhengigheter uten god grunn – og spør først.
