@@ -5,6 +5,7 @@ import { supabase } from './supabase';
 // Logg inn med Google via Supabase (PKCE: ingen innloggingsnøkler i adressen).
 export async function signInWithGoogle() {
   const redirectTo = makeRedirectUri({ scheme: 'vennskap', path: 'auth' });
+  console.log('FEILSØKING redirectTo:', redirectTo); // midlertidig – fjernes
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',

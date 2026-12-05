@@ -17,6 +17,10 @@ Når jeg sier «Takk for i dag», «Hade», «Snakkes» eller «Jeg logger av»:
 2. Commit alle endringer og push til GitHub. Her trenger du ikke spørre først.
 3. Gi meg en kort oppsummering og bekreft at alt er pushet.
 
+# Lagre
+Når jeg sier «Lagre», «Lagretid», «På tide å lagre» eller «La oss lagre»:
+commit alle endringer og push til GitHub. Her trenger du ikke spørre først.
+
 # Arbeidsregler
 
 ## Kommunikasjon

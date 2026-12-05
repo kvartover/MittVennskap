@@ -2,6 +2,25 @@
 
 Nyeste oppføring øverst.
 
+## 2026-12-05
+- **Gjort:**
+  - Google slått på i Supabase (var ikke lagret). E-postinnlogging slått av – bare Google er på.
+  - Ny regel i CLAUDE.md: «Lagre» = commit og push.
+  - Skjerm for å velge brukernavn etter første innlogging (`vennskap/screens/UsernameScreen.tsx`). Ikke testet på mobil.
+  - Feilsøking av Google-innlogging: etter Google sendes man til `localhost` (Supabase godtar ikke returadressen fra appen). Redirect URLs `vennskap://**` og `exp://**` er lagt inn og ser riktige ut.
+  - Lagt inn midlertidig utskrift i `vennskap/lib/auth.ts` («FEILSØKING redirectTo») for å se hvilken returadresse appen sender.
+  - Stoppet to gamle Expo-prosesser fra i går som forvirret mobilen.
+- **Status:** Google-innlogging stopper på `localhost`-feil. Expo måtte startes på nytt (QR-koden kom ikke) – ikke bekreftet at den kjører nå.
+- **Neste:**
+  1. Start appen med `npm start` (sjekk at bare én Expo kjører) og skann QR-koden.
+  2. Trykk «Fortsett med Google» og kopier linjen `FEILSØKING redirectTo:` fra terminalen.
+  3. Fiks returadressen, test innlogging og brukernavn.
+  4. Fjern feilsøkingslinjen i `lib/auth.ts`.
+  5. Installer Expo Router (godkjent) og begynn på feeden.
+- **Åpne spørsmål:**
+  - Apple-utviklerkonto: venter til vennene skal teste / før lansering.
+  - Gammelt Supabase-prosjekt med «vennskap-rester» – sjekk og slett ved anledning.
+
 ## 2026-12-04 (kveld)
 - **Gjort:**
   - Intervju om appen. Beskrivelse og designvalg skrevet i README. Appen heter **vennskap** (små bokstaver).
