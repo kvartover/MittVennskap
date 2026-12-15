@@ -1,11 +1,14 @@
 # Oppstart
 Når jeg starter med «Hei», «God morgen», «God dag», «God kveld» eller «Hola»:
-1. Les denne filen, README.md og LOGG.md (siste oppføring først).
+1. Les denne filen, README.md, LOGG.md (siste oppføring først) og BACKLOG.md.
 2. Se gjennom prosjektets filer og mapper.
 3. Sjekk `git status` og de siste commitene.
 4. Gi en kort oppsummering: hva prosjektet er, hva som er gjort sist, og om noe er uferdig eller ikke pushet.
 5. Minn meg på: appen startes med `npm start` fra MittVennskap-mappen.
-6. Spør hva vi skal jobbe med i dag. Ikke start på noe før jeg svarer.
+6. Sjekk hvor vi avsluttet:
+   - Var vi midt i noe: foreslå å fortsette med det.
+   - Hvis ikke: foreslå 3 saker fra BACKLOG.md i den prioriteten du mener er riktig, hver med en kort begrunnelse. Jeg velger hvor vi fortsetter og om jeg vil høre flere saker.
+7. Ikke start på noe før jeg svarer.
 
 # Avslutning
 Når jeg sier «Takk for i dag», «Hade», «Snakkes» eller «Jeg logger av»:
@@ -20,6 +23,10 @@ Når jeg sier «Takk for i dag», «Hade», «Snakkes» eller «Jeg logger av»:
 # Lagre
 Når jeg sier «Lagre», «Lagretid», «På tide å lagre» eller «La oss lagre»:
 commit alle endringer og push til GitHub. Her trenger du ikke spørre først.
+
+# Backlog
+Når jeg sier at noe skal i backloggen: legg det til i BACKLOG.md.
+Finnes noe lignende fra før (i BACKLOG.md, README.md eller LOGG.md): si fra først, så bestemmer jeg hvordan vi håndterer det.
 
 # Arbeidsregler
 

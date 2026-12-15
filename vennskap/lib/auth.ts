@@ -1,6 +1,7 @@
 import * as WebBrowser from 'expo-web-browser';
 import { makeRedirectUri } from 'expo-auth-session';
 import { supabase } from './supabase';
+import { tekst } from './tekster';
 
 // Logg inn med Google via Supabase (PKCE: ingen innloggingsnøkler i adressen).
 export async function signInWithGoogle() {
@@ -20,7 +21,7 @@ export async function signInWithGoogle() {
   if (problem) throw new Error(problem);
 
   const code = params.get('code');
-  if (!code) throw new Error('Fikk ikke innloggingskode tilbake');
+  if (!code) throw new Error(tekst.login.ingenKode);
 
   const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
   if (exchangeError) throw exchangeError;

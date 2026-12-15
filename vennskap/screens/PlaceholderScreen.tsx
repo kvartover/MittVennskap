@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../lib/theme';
+import { tekst } from '../lib/tekster';
 
 // Midlertidig skjerm for faner som ikke er laget ennå.
 export default function PlaceholderScreen({ title }: { title: string }) {
@@ -7,7 +8,7 @@ export default function PlaceholderScreen({ title }: { title: string }) {
   return (
     <View style={[styles.container, { backgroundColor: t.bg }]}>
       <Text style={[styles.title, { color: t.text }]}>{title}</Text>
-      <Text style={[styles.small, { color: t.muted }]}>Kommer snart.</Text>
+      <Text style={[styles.small, { color: t.muted }]}>{tekst.felles.kommerSnart}</Text>
     </View>
   );
 }

@@ -1,5 +1,1 @@
-import PlaceholderScreen from '../../screens/PlaceholderScreen';
-
-export default function Screen() {
-  return <PlaceholderScreen title="Profil" />;
-}
+export { default } from '../../screens/ProfileScreen';

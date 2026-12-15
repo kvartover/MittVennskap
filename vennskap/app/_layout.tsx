@@ -7,6 +7,11 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { useTheme } from '../lib/theme';
 import { SessionContext } from '../lib/session';
+import { tekst } from '../lib/tekster';
+
+// Når en skjerm ikke lenger er tillatt (f.eks. etter utlogging), gå hit.
+// Startsiden sender deg videre til riktig sted.
+export const unstable_settings = { anchor: 'index' };
 
 export default function RootLayout() {
   const t = useTheme();
@@ -37,6 +42,7 @@ export default function RootLayout() {
     if (userId) loadProfile(userId);
   }, [userId]);
 
+
   if (!fontsLoaded || !ready || (session && username === undefined)) {
     return <View style={{ flex: 1, backgroundColor: t.bg }} />;
   }
@@ -49,14 +55,25 @@ export default function RootLayout() {
     <SessionContext value={{ session, username: username ?? null, reloadProfile }}>
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.bg } }}>
         <Stack.Screen name="index" />
-        <Stack.Protected guard={!session}>
+        <Stack.Protected guard={!session} redirectTo="index">
           <Stack.Screen name="login" />
         </Stack.Protected>
-        <Stack.Protected guard={!!session && !username}>
+        <Stack.Protected guard={!!session && !username} redirectTo="index">
           <Stack.Screen name="brukernavn" />
         </Stack.Protected>
-        <Stack.Protected guard={!!session && !!username}>
+        <Stack.Protected guard={!!session && !!username} redirectTo="index">
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen
+            name="innstillinger"
+            options={{
+              headerShown: true,
+              title: tekst.innstillinger.tittel,
+              headerBackButtonDisplayMode: 'minimal',
+              headerStyle: { backgroundColor: t.bg },
+              headerTintColor: t.text,
+              headerShadowVisible: false,
+            }}
+          />
         </Stack.Protected>
       </Stack>
       <StatusBar style="auto" />

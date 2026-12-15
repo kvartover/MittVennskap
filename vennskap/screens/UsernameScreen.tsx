@@ -11,9 +11,10 @@ import {
 } from 'react-native';
 import { supabase } from '../lib/supabase';
 import { logoFont, useTheme } from '../lib/theme';
+import { tekst } from '../lib/tekster';
 
 // Samme regel som i databasen: 3–30 tegn, små bokstaver, tall, _ og .
-const VALID = /^[a-z0-9_.]{3,30}$/;
+export const VALID = /^[a-z0-9_.]{3,30}$/;
 
 export default function UsernameScreen({ userId, onDone }: { userId: string; onDone: () => void }) {
   const t = useTheme();
@@ -30,7 +31,7 @@ export default function UsernameScreen({ userId, onDone }: { userId: string; onD
     const { error } = await supabase.from('profiles').update({ username }).eq('id', userId);
     setBusy(false);
     if (error) {
-      setError(error.code === '23505' ? 'Det brukernavnet er tatt. Prøv et annet.' : 'Noe gikk galt. Prøv igjen.');
+      setError(error.code === '23505' ? tekst.brukernavn.tatt : tekst.felles.noeGikkGalt);
       return;
     }
     onDone();
@@ -43,9 +44,9 @@ export default function UsernameScreen({ userId, onDone }: { userId: string; onD
     >
       <View style={styles.top}>
         <Text style={[styles.logo, { color: t.accent }]}>vennskap</Text>
-        <Text style={[styles.title, { color: t.text }]}>Velg et brukernavn</Text>
+        <Text style={[styles.title, { color: t.text }]}>{tekst.brukernavn.tittel}</Text>
         <Text style={[styles.help, { color: t.muted }]}>
-          Vennene dine finner deg på dette navnet. Små bokstaver, tall, _ og punktum.
+          {tekst.brukernavn.hjelp}
         </Text>
 
         <View style={[styles.inputRow, { backgroundColor: t.surface, borderColor: t.border }]}>
@@ -53,13 +54,13 @@ export default function UsernameScreen({ userId, onDone }: { userId: string; onD
           <TextInput
             value={username}
             onChangeText={(v) => setUsername(v.toLowerCase().replace(/\s/g, ''))}
-            placeholder="brukernavn"
+            placeholder={tekst.brukernavn.plassholder}
             placeholderTextColor={t.muted}
             autoCapitalize="none"
             autoCorrect={false}
             autoFocus
             maxLength={30}
-            accessibilityLabel="Brukernavn"
+            accessibilityLabel={tekst.brukernavn.plassholder}
             style={[styles.input, { color: t.text }]}
             onSubmitEditing={save}
             returnKeyType="done"
@@ -80,7 +81,7 @@ export default function UsernameScreen({ userId, onDone }: { userId: string; onD
         {busy ? (
           <ActivityIndicator color={t.onFill} />
         ) : (
-          <Text style={[styles.buttonText, { color: ok ? t.onFill : t.muted }]}>Det er meg!</Text>
+          <Text style={[styles.buttonText, { color: ok ? t.onFill : t.muted }]}>{tekst.brukernavn.knapp}</Text>
         )}
       </Pressable>
     </KeyboardAvoidingView>

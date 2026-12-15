@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { signInWithGoogle } from '../lib/auth';
 import { logoFont, useTheme } from '../lib/theme';
+import { tekst } from '../lib/tekster';
 
 export default function LoginScreen() {
   const t = useTheme();
@@ -14,7 +15,7 @@ export default function LoginScreen() {
     try {
       await signInWithGoogle();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Noe gikk galt. Prøv igjen.');
+      setError(e instanceof Error ? e.message : tekst.felles.noeGikkGalt);
     } finally {
       setBusy(false);
     }
@@ -24,7 +25,7 @@ export default function LoginScreen() {
     <View style={[styles.container, { backgroundColor: t.bg }]}>
       <View style={styles.top}>
         <Text style={[styles.logo, { color: t.accent }]}>vennskap</Text>
-        <Text style={[styles.tagline, { color: t.muted }]}>Lån fine ting av vennene dine</Text>
+        <Text style={[styles.tagline, { color: t.muted }]}>{tekst.login.tagline}</Text>
       </View>
 
       <View style={styles.bottom}>
@@ -40,14 +41,14 @@ export default function LoginScreen() {
           {busy ? (
             <ActivityIndicator color={t.onFill} />
           ) : (
-            <Text style={[styles.buttonText, { color: t.onFill }]}>Fortsett med Google</Text>
+            <Text style={[styles.buttonText, { color: t.onFill }]}>{tekst.login.google}</Text>
           )}
         </Pressable>
 
         {error && <Text style={[styles.error, { color: t.text }]}>{error}</Text>}
 
         <Text style={[styles.small, { color: t.muted }]}>
-          Profilen din er privat. Bare vennene dine ser den.
+          {tekst.login.privat}
         </Text>
       </View>
     </View>

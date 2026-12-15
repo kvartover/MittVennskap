@@ -16,13 +16,13 @@ En privat app der venner låner hverandres ting – gratis. Vi har mye i skapene
 - Private bilder – bare venner har tilgang.
 - Minst mulig data om brukerne. Brukere kan slette konto og alle data.
 
+## Språk
+- Norsk nå. Engelsk skal også være mulig.
+- All tekst i appen samles i én fil: `vennskap/lib/tekster.ts`. Ingen tekst skrives rett inn i skjermene.
+
 ## Innlogging
 - Logg inn med Apple.
 - Logg inn med Google.
-
-## Før lansering (huskeliste)
-- Fjern `exp://**` fra Redirect URLs i Supabase (brukes bare til testing i Expo Go).
-- Google: publiser appen i Google Auth Platform (i dag bare testbrukere).
 
 ## Venner
 - Private profiler. Full kontroll over hvem man er venn med.
@@ -87,7 +87,5 @@ En privat app der venner låner hverandres ting – gratis. Vi har mye i skapene
 
 Andre fargeforslag som ble vurdert (ligger på lerretet under «Fargeforslag»): støvrosa, salvie, sand, duskblå. Før det: korall, fiolett, kobolt, bringebær og solgul – forkastet fordi de hadde for mye kontrast.
 
-## Ikke avklart
-- Hvordan ansvar løses. Forslag: eierens vilkår per ting, som låner bekrefter ved forespørsel.
-- Vennegrupper.
-- Detaljer i abonnementet.
+## Backlog
+Ting vi skal gjøre senere, og spørsmål som ikke er avklart: se [BACKLOG.md](BACKLOG.md).

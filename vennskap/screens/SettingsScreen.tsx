@@ -1,0 +1,180 @@
+import { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { supabase } from '../lib/supabase';
+import { signOut } from '../lib/auth';
+import { useSession } from '../lib/session';
+import { useTheme } from '../lib/theme';
+import { tekst } from '../lib/tekster';
+import { VALID } from './UsernameScreen';
+
+export default function SettingsScreen() {
+  const t = useTheme();
+  const { session, username: lagretBrukernavn, reloadProfile } = useSession();
+  const userId = session?.user.id;
+
+  const [username, setUsername] = useState(lagretBrukernavn ?? '');
+  const [visNavn, setVisNavn] = useState(false);
+  const [navn, setNavn] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [melding, setMelding] = useState<string | null>(null);
+
+  // Hent nåværende navn. Er det ikke lagret, foreslå navnet fra Google.
+  useEffect(() => {
+    if (!userId) return;
+    supabase
+      .from('profiles')
+      .select('display_name')
+      .eq('id', userId)
+      .single()
+      .then(({ data }) => {
+        if (data?.display_name) {
+          setVisNavn(true);
+          setNavn(data.display_name);
+        } else {
+          const meta = session?.user.user_metadata;
+          setNavn(meta?.full_name ?? meta?.name ?? '');
+        }
+      });
+  }, [userId]);
+
+  const brukernavnOk = VALID.test(username);
+  const navnOk = !visNavn || navn.trim().length > 0;
+
+  async function lagre() {
+    if (!userId) return;
+    if (!navnOk) {
+      setMelding(tekst.innstillinger.navnMangler);
+      return;
+    }
+    if (!brukernavnOk) return;
+    setBusy(true);
+    setMelding(null);
+    const { error } = await supabase
+      .from('profiles')
+      .update({ username, display_name: visNavn ? navn.trim().slice(0, 60) : null })
+      .eq('id', userId);
+    setBusy(false);
+    if (error) {
+      setMelding(error.code === '23505' ? tekst.brukernavn.tatt : tekst.felles.noeGikkGalt);
+      return;
+    }
+    setMelding(tekst.innstillinger.lagret);
+    await reloadProfile();
+  }
+
+  return (
+    <ScrollView
+      style={{ backgroundColor: t.bg }}
+      contentContainerStyle={styles.container}
+      keyboardShouldPersistTaps="handled"
+    >
+      <View style={styles.group}>
+        <Text style={[styles.label, { color: t.text }]}>{tekst.innstillinger.brukernavn}</Text>
+        <View style={[styles.inputRow, { backgroundColor: t.surface, borderColor: t.border }]}>
+          <Text style={[styles.at, { color: t.muted }]}>@</Text>
+          <TextInput
+            value={username}
+            onChangeText={(v) => setUsername(v.toLowerCase().replace(/\s/g, ''))}
+            autoCapitalize="none"
+            autoCorrect={false}
+            maxLength={30}
+            accessibilityLabel={tekst.innstillinger.brukernavn}
+            style={[styles.input, { color: t.text }]}
+          />
+        </View>
+        <Text style={[styles.help, { color: t.muted }]}>{tekst.innstillinger.brukernavnHjelp}</Text>
+      </View>
+
+      <View style={styles.group}>
+        <View style={styles.switchRow}>
+          <Text style={[styles.label, styles.switchLabel, { color: t.text }]}>{tekst.innstillinger.visNavn}</Text>
+          <Switch
+            value={visNavn}
+            onValueChange={setVisNavn}
+            trackColor={{ true: t.fill, false: t.border }}
+            thumbColor={visNavn ? t.accent : undefined}
+            accessibilityLabel={tekst.innstillinger.visNavn}
+          />
+        </View>
+        <Text style={[styles.help, { color: t.muted }]}>{tekst.innstillinger.visNavnHjelp}</Text>
+        {visNavn && (
+          <View style={[styles.inputRow, { backgroundColor: t.surface, borderColor: t.border }]}>
+            <TextInput
+              value={navn}
+              onChangeText={setNavn}
+              placeholder={tekst.innstillinger.navn}
+              placeholderTextColor={t.muted}
+              maxLength={60}
+              accessibilityLabel={tekst.innstillinger.navn}
+              style={[styles.input, { color: t.text }]}
+            />
+          </View>
+        )}
+      </View>
+
+      {melding && <Text style={[styles.melding, { color: t.text }]}>{melding}</Text>}
+
+      <Pressable
+        onPress={lagre}
+        disabled={busy || !brukernavnOk}
+        accessibilityRole="button"
+        style={({ pressed }) => [
+          styles.button,
+          { backgroundColor: brukernavnOk ? t.fill : t.border, transform: [{ scale: pressed ? 0.96 : 1 }] },
+        ]}
+      >
+        {busy ? (
+          <ActivityIndicator color={t.onFill} />
+        ) : (
+          <Text style={[styles.buttonText, { color: brukernavnOk ? t.onFill : t.muted }]}>
+            {tekst.innstillinger.lagre}
+          </Text>
+        )}
+      </Pressable>
+
+      <Pressable
+        onPress={signOut}
+        accessibilityRole="button"
+        style={({ pressed }) => [
+          styles.button,
+          styles.outline,
+          { borderColor: t.border, transform: [{ scale: pressed ? 0.96 : 1 }] },
+        ]}
+      >
+        <Text style={[styles.buttonText, { color: t.text }]}>{tekst.innstillinger.loggUt}</Text>
+      </Pressable>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { padding: 20, gap: 24 },
+  group: { gap: 8 },
+  label: { fontSize: 15, fontWeight: '600' },
+  help: { fontSize: 13, lineHeight: 18 },
+  inputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 50,
+    borderRadius: 14,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+  },
+  at: { fontSize: 16, marginRight: 2 },
+  input: { flex: 1, fontSize: 16, height: '100%' },
+  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  switchLabel: { flex: 1 },
+  melding: { fontSize: 14, textAlign: 'center' },
+  button: { height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  outline: { borderWidth: 1 },
+  buttonText: { fontSize: 16, fontWeight: '600' },
+});
