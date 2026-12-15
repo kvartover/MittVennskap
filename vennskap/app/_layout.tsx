@@ -1,15 +1,14 @@
 import { useEffect, useState } from 'react';
-import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useFonts, PalanquinDark_600SemiBold } from '@expo-google-fonts/palanquin-dark';
 import type { Session } from '@supabase/supabase-js';
-import { supabase } from './lib/supabase';
-import { useTheme } from './lib/theme';
-import LoginScreen from './screens/LoginScreen';
-import UsernameScreen from './screens/UsernameScreen';
-import HomeScreen from './screens/HomeScreen';
+import { supabase } from '../lib/supabase';
+import { useTheme } from '../lib/theme';
+import { SessionContext } from '../lib/session';
 
-export default function App() {
+export default function RootLayout() {
   const t = useTheme();
   const [fontsLoaded] = useFonts({ PalanquinDark_600SemiBold });
   const [session, setSession] = useState<Session | null>(null);
@@ -42,19 +41,25 @@ export default function App() {
     return <View style={{ flex: 1, backgroundColor: t.bg }} />;
   }
 
-  let screen;
-  if (!session) {
-    screen = <LoginScreen />;
-  } else if (!username) {
-    screen = <UsernameScreen userId={session.user.id} onDone={() => loadProfile(session.user.id)} />;
-  } else {
-    screen = <HomeScreen username={username} />;
-  }
+  const reloadProfile = async () => {
+    if (userId) await loadProfile(userId);
+  };
 
   return (
-    <>
-      {screen}
+    <SessionContext value={{ session, username: username ?? null, reloadProfile }}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.bg } }}>
+        <Stack.Screen name="index" />
+        <Stack.Protected guard={!session}>
+          <Stack.Screen name="login" />
+        </Stack.Protected>
+        <Stack.Protected guard={!!session && !username}>
+          <Stack.Screen name="brukernavn" />
+        </Stack.Protected>
+        <Stack.Protected guard={!!session && !!username}>
+          <Stack.Screen name="(tabs)" />
+        </Stack.Protected>
+      </Stack>
       <StatusBar style="auto" />
-    </>
+    </SessionContext>
   );
 }

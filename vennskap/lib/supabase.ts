@@ -1,7 +1,20 @@
 import 'react-native-url-polyfill/auto';
 import { AppState } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
+import * as Crypto from 'expo-crypto';
 import { createClient } from '@supabase/supabase-js';
+
+// Sikkerhet: Supabase trenger WebCrypto for trygg innlogging (PKCE med SHA-256
+// og ekte tilfeldige tall). React Native mangler det, så vi bruker expo-crypto.
+const g = globalThis as any;
+g.crypto ??= {};
+g.crypto.getRandomValues ??= Crypto.getRandomValues;
+g.crypto.subtle ??= {
+  digest: (algorithm: string, data: BufferSource) => {
+    if (algorithm !== 'SHA-256') throw new Error('Bare SHA-256 støttes');
+    return Crypto.digest(Crypto.CryptoDigestAlgorithm.SHA256, data);
+  },
+};
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
