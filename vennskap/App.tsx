@@ -48,7 +48,7 @@ export default function App() {
   } else if (!username) {
     screen = <UsernameScreen userId={session.user.id} onDone={() => loadProfile(session.user.id)} />;
   } else {
-    screen = <HomeScreen session={session} />;
+    screen = <HomeScreen username={username} />;
   }
 
   return (

@@ -1,13 +1,11 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import type { Session } from '@supabase/supabase-js';
 import { signOut } from '../lib/auth';
 import { logoFont, useTheme } from '../lib/theme';
 
 // Midlertidig: viser at innloggingen virker. Erstattes av feeden.
-export default function HomeScreen({ session }: { session: Session }) {
+export default function HomeScreen({ username }: { username: string }) {
   const t = useTheme();
-  const meta = session.user.user_metadata;
-  const name = meta?.full_name ?? meta?.name ?? 'deg';
+  const name = `@${username}`;
 
   return (
     <View style={[styles.container, { backgroundColor: t.bg }]}>
