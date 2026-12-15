@@ -2,6 +2,23 @@
 
 Nyeste oppføring øverst.
 
+## 2026-12-15
+- **Gjort:**
+  - **Google-innlogging virker!** Kom fram til «Velg brukernavn»-siden.
+  - Årsak til `localhost`-feilen: Supabase godtar aldri returadresser med IP-adresse (f.eks. `exp://192.168.86.103:8081/--/auth`) – et sikkerhetsvalg i Supabase, sett i kildekoden deres. Listen over godkjente adresser hjelper ikke.
+  - Løsning ved testing i Expo Go: start med tunnel (`cd vennskap` og `npx expo start --tunnel`). Da får appen en vanlig nettadresse (`exp://….exp.direct`) som godtas via `exp://**`. Den ferdige appen bruker `vennskap://` og har ikke dette problemet.
+  - Supabase-prosjektet hadde gått i dvale (gratisprosjekt, feil 526 «hibernation»). Våknet av seg selv etter første forespørsel.
+- **Status:** Innlogging virker med tunnel. Brukernavnskjermen er ikke testet ferdig.
+- **Neste:**
+  1. Test å velge brukernavn.
+  2. Fjern feilsøkingslinjen i `lib/auth.ts` og den overflødige adressen `exp://192.168.86.103:8081/--/auth` i Supabase.
+  3. ⚠️ Sikkerhet: fiks advarselen «WebCrypto API is not supported» (innloggingen bruker svakere PKCE «plain»). Må fikses før venner tester.
+  4. Installer Expo Router (godkjent) og begynn på feeden.
+- **Åpne spørsmål:**
+  - Skal `npm start` endres til tunnel-modus?
+  - Apple-utviklerkonto: venter til vennene skal teste / før lansering.
+  - Gammelt Supabase-prosjekt med «vennskap-rester» – sjekk og slett ved anledning.
+
 ## 2026-12-05
 - **Gjort:**
   - Google slått på i Supabase (var ikke lagret). E-postinnlogging slått av – bare Google er på.
