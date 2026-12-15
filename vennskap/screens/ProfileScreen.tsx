@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -7,8 +7,9 @@ import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/session';
 import { useTheme } from '../lib/theme';
 import { tekst } from '../lib/tekster';
+import { bildeLenker } from '../lib/bilder';
 
-type Ting = { id: string; title: string };
+type Ting = { id: string; title: string; image_paths: string[] };
 
 export default function ProfileScreen() {
   const t = useTheme();
@@ -22,6 +23,7 @@ export default function ProfileScreen() {
   const [antallVenner, setAntallVenner] = useState(0);
   const [antallLan, setAntallLan] = useState(0);
   const [fane, setFane] = useState<'skap' | 'ute'>('skap');
+  const [lenker, setLenker] = useState<Record<string, string>>({});
 
   // Hent på nytt hver gang fanen åpnes, så tallene er oppdaterte.
   useFocusEffect(
@@ -30,16 +32,20 @@ export default function ProfileScreen() {
       (async () => {
         const [profil, ting, venner, lan, ute] = await Promise.all([
           supabase.from('profiles').select('display_name').eq('id', userId).single(),
-          supabase.from('items').select('id, title').eq('owner_id', userId).eq('is_active', true),
+          supabase.from('items').select('id, title, image_paths').eq('owner_id', userId).eq('is_active', true),
           supabase.from('friendships').select('id', { count: 'exact', head: true }).eq('status', 'accepted'),
           supabase.from('loans').select('id', { count: 'exact', head: true }).in('status', ['active', 'returned']),
-          supabase.from('loans').select('items(id, title)').eq('owner_id', userId).eq('status', 'active'),
+          supabase.from('loans').select('items(id, title, image_paths)').eq('owner_id', userId).eq('status', 'active'),
         ]);
         setFulltNavn(profil.data?.display_name ?? null);
         setSkap(ting.data ?? []);
         setAntallVenner(venner.count ?? 0);
         setAntallLan(lan.count ?? 0);
-        setUtlant((ute.data ?? []).flatMap((l: any) => (l.items ? [l.items] : [])));
+        const utlantListe: Ting[] = (ute.data ?? []).flatMap((l: any) => (l.items ? [l.items] : []));
+        setUtlant(utlantListe);
+        // Første bilde av hver ting, som midlertidige private lenker.
+        const forsteBilder = [...(ting.data ?? []), ...utlantListe].flatMap((x) => x.image_paths.slice(0, 1));
+        setLenker(await bildeLenker([...new Set(forsteBilder)]));
       })();
     }, [userId]),
   );
@@ -121,6 +127,9 @@ export default function ProfileScreen() {
         <View style={styles.grid}>
           {visning.map((ting) => (
             <View key={ting.id} style={[styles.tile, { backgroundColor: t.accentSoft }]}>
+              {lenker[ting.image_paths[0]] && (
+                <Image source={{ uri: lenker[ting.image_paths[0]] }} style={StyleSheet.absoluteFill} />
+              )}
               <Text numberOfLines={1} style={[styles.tileLabel, { backgroundColor: t.surface, color: t.text }]}>
                 {ting.title}
               </Text>
@@ -152,6 +161,6 @@ const styles = StyleSheet.create({
   segmentText: { fontSize: 14, fontWeight: '600' },
   empty: { fontSize: 15, textAlign: 'center', marginTop: 24 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  tile: { width: '31.5%', aspectRatio: 4 / 5, borderRadius: 14, justifyContent: 'flex-end', padding: 6 },
+  tile: { width: '31.5%', aspectRatio: 4 / 5, borderRadius: 14, justifyContent: 'flex-end', padding: 6, overflow: 'hidden' },
   tileLabel: { fontSize: 11, fontWeight: '500', paddingVertical: 3, paddingHorizontal: 7, borderRadius: 8, overflow: 'hidden' },
 });

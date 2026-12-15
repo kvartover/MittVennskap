@@ -26,7 +26,15 @@
       "expo-secure-store",
       "expo-web-browser",
       "expo-font",
-      "expo-router"
+      "expo-router",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "vennskap bruker bildene dine når du legger ut ting.",
+          "cameraPermission": "vennskap bruker kameraet når du tar bilde av ting du vil legge ut.",
+          "microphonePermission": false
+        }
+      ]
     ]
   }
 }

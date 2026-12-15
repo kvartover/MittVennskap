@@ -4,9 +4,9 @@ Ting vi skal gjøre senere.
 
 ## Funksjoner
 - **Profilbilde.** Man kan legge til eget profilbilde, som lagres privat, så bare venner ser det. Vil man ikke ha bilde, velger man blant et knippe egendesignede symboler i samme stil som appen (lavendel, dansk, leken). Databasen har allerede et felt for profilbilde (`profiles.avatar_path`) og privat bildelagring.
-- **Slette konto (GDPR).** Brukeren skal kunne slette kontoen og alle data, også bilder. Knappen legges i Innstillinger.
 - **Invitasjonslenke** for å legge til venner.
 - **Engelsk.** Legges til i `vennskap/lib/tekster.ts`. Appen velger språk ut fra telefonens innstilling, trolig med `expo-localization`.
+- **Velge mørk eller lys modus.** Brukeren kan velge Lys, Mørk eller Følg telefonen i Innstillinger, og valget huskes. I dag følger appen alltid telefonen.
 - **Vennegrupper** (kanskje). I første versjon ser alle venner alt.
 - **Abonnement**, for eksempel 5 venner gratis og betaling over det. Ikke i første versjon. Detaljene er ikke avklart.
 
@@ -21,5 +21,7 @@ Ting vi skal gjøre senere.
 - **Gammelt Supabase-prosjekt** med «vennskap-rester». Sjekk det og slett det.
 
 ## Før lansering
+- **Slette konto (GDPR).** Brukeren skal kunne slette kontoen og alle data, også bilder. Knappen legges i Innstillinger.
+- Skriv en personvernerklæring som forklarer hva vi lagrer, hvorfor, hvor (EU) og hvordan man sletter kontoen. Den må være ferdig før Google-appen publiseres.
 - Fjern `exp://**` fra Redirect URLs i Supabase. Den brukes bare til testing i Expo Go.
 - Google: publiser appen i Google Auth Platform. I dag har den bare testbrukere.

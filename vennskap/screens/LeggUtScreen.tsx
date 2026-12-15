@@ -1,0 +1,363 @@
+import { useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { router } from 'expo-router';
+import * as ImagePicker from 'expo-image-picker';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { supabase } from '../lib/supabase';
+import { useSession } from '../lib/session';
+import { useTheme, type Theme } from '../lib/theme';
+import { tekst } from '../lib/tekster';
+import { lastOppBilde, slettBilder } from '../lib/bilder';
+
+const MAKS_BILDER = 6;
+const KATEGORIER = ['klaer', 'sko', 'accessories', 'annet'] as const;
+type Kategori = (typeof KATEGORIER)[number];
+
+export default function LeggUtScreen() {
+  const t = useTheme();
+  const insets = useSafeAreaInsets();
+  const { session } = useSession();
+  const userId = session?.user.id;
+
+  const [bilder, setBilder] = useState<string[]>([]);
+  const [tittel, setTittel] = useState('');
+  const [kategori, setKategori] = useState<Kategori>('klaer');
+  const [storrelse, setStorrelse] = useState('');
+  const [merke, setMerke] = useState('');
+  const [notater, setNotater] = useState('');
+  const [vilkar, setVilkar] = useState<string[]>([]);
+  const [egneVilkar, setEgneVilkar] = useState<string[]>([]);
+  const [nyttVilkar, setNyttVilkar] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [feil, setFeil] = useState<string | null>(null);
+
+  function nullstill() {
+    setBilder([]);
+    setTittel('');
+    setKategori('klaer');
+    setStorrelse('');
+    setMerke('');
+    setNotater('');
+    setVilkar([]);
+    setEgneVilkar([]);
+    setNyttVilkar(null);
+    setFeil(null);
+  }
+
+  function leggTilBilder() {
+    Alert.alert(tekst.leggUt.leggTilBilder, undefined, [
+      { text: tekst.leggUt.taBilde, onPress: taBilde },
+      { text: tekst.leggUt.velgBilder, onPress: velgBilder },
+      { text: tekst.leggUt.avbryt, style: 'cancel' },
+    ]);
+  }
+
+  async function taBilde() {
+    const tillatelse = await ImagePicker.requestCameraPermissionsAsync();
+    if (!tillatelse.granted) {
+      Alert.alert(tekst.leggUt.ingenKamera);
+      return;
+    }
+    const res = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 1, exif: false });
+    if (!res.canceled) setBilder((b) => [...b, ...res.assets.map((a) => a.uri)].slice(0, MAKS_BILDER));
+  }
+
+  async function velgBilder() {
+    const res = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsMultipleSelection: true,
+      selectionLimit: MAKS_BILDER - bilder.length,
+      quality: 1,
+      exif: false,
+    });
+    if (!res.canceled) setBilder((b) => [...b, ...res.assets.map((a) => a.uri)].slice(0, MAKS_BILDER));
+  }
+
+  function veksleVilkar(v: string) {
+    setVilkar((liste) => (liste.includes(v) ? liste.filter((x) => x !== v) : [...liste, v]));
+  }
+
+  function lagreEgetVilkar() {
+    const v = (nyttVilkar ?? '').trim().slice(0, 60);
+    if (v && !egneVilkar.includes(v) && !tekst.leggUt.standardVilkar.includes(v)) {
+      setEgneVilkar((l) => [...l, v]);
+      setVilkar((l) => [...l, v]);
+    }
+    setNyttVilkar(null);
+  }
+
+  async function del() {
+    if (!userId || busy) return;
+    if (bilder.length === 0) return setFeil(tekst.leggUt.manglerBilde);
+    if (!tittel.trim()) return setFeil(tekst.leggUt.manglerTittel);
+
+    setBusy(true);
+    setFeil(null);
+    const opplastet: string[] = [];
+    try {
+      for (const uri of bilder) opplastet.push(await lastOppBilde(userId, uri));
+      const { error } = await supabase.from('items').insert({
+        title: tittel.trim().slice(0, 80),
+        category: kategori,
+        size: storrelse.trim() || null,
+        brand: merke.trim() || null,
+        notes: notater.trim() || null,
+        terms: vilkar,
+        image_paths: opplastet,
+      });
+      if (error) throw error;
+      nullstill();
+      Alert.alert(tekst.leggUt.delt);
+      router.navigate('/profil');
+    } catch {
+      // Rydd opp bilder som ble lastet opp før feilen.
+      await slettBilder(opplastet);
+      setFeil(tekst.felles.noeGikkGalt);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const alleVilkar = [...tekst.leggUt.standardVilkar, ...egneVilkar];
+
+  return (
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      style={[styles.flex, { backgroundColor: t.bg }]}
+    >
+      <ScrollView
+        contentContainerStyle={[styles.container, { paddingTop: insets.top + 16 }]}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Text style={[styles.title, { color: t.text }]}>{tekst.leggUt.tittel}</Text>
+
+        <View style={styles.photos}>
+          {bilder.length < MAKS_BILDER && (
+            <Pressable
+              onPress={leggTilBilder}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                bilder.length === 0 ? styles.addBig : styles.photo,
+                styles.add,
+                { borderColor: t.muted, backgroundColor: t.surface, transform: [{ scale: pressed ? 0.97 : 1 }] },
+              ]}
+            >
+              <Ionicons name="camera-outline" size={bilder.length === 0 ? 30 : 24} color={t.accent} />
+              {bilder.length === 0 && (
+                <Text style={[styles.addText, { color: t.accent }]}>{tekst.leggUt.leggTilBilder}</Text>
+              )}
+            </Pressable>
+          )}
+          {bilder.map((uri) => (
+            <View key={uri} style={styles.photo}>
+              <Image source={{ uri }} style={styles.photoImage} />
+              <Pressable
+                onPress={() => setBilder((b) => b.filter((x) => x !== uri))}
+                accessibilityLabel={tekst.leggUt.fjernBilde}
+                hitSlop={8}
+                style={[styles.remove, { backgroundColor: t.surface }]}
+              >
+                <Ionicons name="close" size={14} color={t.text} />
+              </Pressable>
+            </View>
+          ))}
+        </View>
+
+        <Felt t={t} label={tekst.leggUt.hva}>
+          <Input t={t} value={tittel} onChangeText={setTittel} placeholder={tekst.leggUt.hvaPlassholder} maxLength={80} />
+        </Felt>
+
+        <Felt t={t} label={tekst.leggUt.kategori}>
+          <View style={styles.chips}>
+            {KATEGORIER.map((k) => (
+              <Chip key={k} t={t} label={tekst.leggUt.kategorier[k]} valgt={k === kategori} onPress={() => setKategori(k)} />
+            ))}
+          </View>
+        </Felt>
+
+        <View style={styles.row}>
+          <View style={styles.flex}>
+            <Felt t={t} label={tekst.leggUt.storrelse}>
+              <Input t={t} value={storrelse} onChangeText={setStorrelse} placeholder={tekst.leggUt.valgfritt} maxLength={30} />
+            </Felt>
+          </View>
+          <View style={styles.flex}>
+            <Felt t={t} label={tekst.leggUt.merke}>
+              <Input t={t} value={merke} onChangeText={setMerke} placeholder={tekst.leggUt.valgfritt} maxLength={60} />
+            </Felt>
+          </View>
+        </View>
+
+        <Felt t={t} label={tekst.leggUt.bemerkninger}>
+          <Input
+            t={t}
+            value={notater}
+            onChangeText={setNotater}
+            placeholder={tekst.leggUt.bemerkningerPlassholder}
+            maxLength={1000}
+            multiline
+          />
+        </Felt>
+
+        <Felt t={t} label={tekst.leggUt.vilkar} hjelp={tekst.leggUt.vilkarHjelp}>
+          <View style={styles.chips}>
+            {alleVilkar.map((v) => (
+              <Chip key={v} t={t} label={v} valgt={vilkar.includes(v)} onPress={() => veksleVilkar(v)} />
+            ))}
+            {nyttVilkar === null ? (
+              <Chip t={t} label={tekst.leggUt.egetVilkar} stiplet onPress={() => setNyttVilkar('')} />
+            ) : (
+              <TextInput
+                value={nyttVilkar}
+                onChangeText={setNyttVilkar}
+                onSubmitEditing={lagreEgetVilkar}
+                onBlur={lagreEgetVilkar}
+                autoFocus
+                maxLength={60}
+                placeholder={tekst.leggUt.egetVilkarPlassholder}
+                placeholderTextColor={t.muted}
+                returnKeyType="done"
+                style={[styles.chip, styles.chipInput, { borderColor: t.accent, color: t.text }]}
+              />
+            )}
+          </View>
+        </Felt>
+
+        {feil && <Text style={[styles.feil, { color: t.text }]}>{feil}</Text>}
+      </ScrollView>
+
+      <View style={[styles.footer, { borderTopColor: t.border, backgroundColor: t.bg }]}>
+        <Pressable
+          onPress={del}
+          disabled={busy}
+          accessibilityRole="button"
+          style={({ pressed }) => [
+            styles.button,
+            { backgroundColor: t.fill, transform: [{ scale: pressed ? 0.96 : 1 }] },
+          ]}
+        >
+          {busy ? (
+            <View style={styles.busyRow}>
+              <ActivityIndicator color={t.onFill} />
+              <Text style={[styles.buttonText, { color: t.onFill }]}>{tekst.leggUt.laster}</Text>
+            </View>
+          ) : (
+            <Text style={[styles.buttonText, { color: t.onFill }]}>{tekst.leggUt.del}</Text>
+          )}
+        </Pressable>
+      </View>
+    </KeyboardAvoidingView>
+  );
+}
+
+function Felt({ t, label, hjelp, children }: { t: Theme; label: string; hjelp?: string; children: React.ReactNode }) {
+  return (
+    <View>
+      <Text style={[styles.label, { color: t.text }]}>{label}</Text>
+      {hjelp && <Text style={[styles.hjelp, { color: t.muted }]}>{hjelp}</Text>}
+      {children}
+    </View>
+  );
+}
+
+function Input({
+  t,
+  multiline,
+  ...props
+}: { t: Theme; multiline?: boolean } & React.ComponentProps<typeof TextInput>) {
+  return (
+    <TextInput
+      {...props}
+      multiline={multiline}
+      placeholderTextColor={t.muted}
+      accessibilityLabel={props.placeholder}
+      style={[
+        styles.input,
+        multiline && styles.multiline,
+        { backgroundColor: t.surface, borderColor: t.border, color: t.text },
+      ]}
+    />
+  );
+}
+
+function Chip({
+  t,
+  label,
+  valgt,
+  stiplet,
+  onPress,
+}: {
+  t: Theme;
+  label: string;
+  valgt?: boolean;
+  stiplet?: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!valgt }}
+      style={({ pressed }) => [
+        styles.chip,
+        {
+          backgroundColor: valgt ? t.fill : 'transparent',
+          borderColor: valgt ? t.fill : stiplet ? t.muted : t.border,
+          borderStyle: stiplet ? 'dashed' : 'solid',
+          transform: [{ scale: pressed ? 0.95 : 1 }],
+        },
+      ]}
+    >
+      <Text style={[styles.chipText, { color: valgt ? t.onFill : stiplet ? t.accent : t.text }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  container: { paddingHorizontal: 20, paddingBottom: 24, gap: 24 },
+  title: { fontSize: 28, fontWeight: '600', letterSpacing: -0.5 },
+  photos: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  add: { borderWidth: 1.5, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  addBig: { width: '100%', height: 200, borderRadius: 18 },
+  addText: { fontSize: 14, fontWeight: '500' },
+  photo: { width: '31.5%', aspectRatio: 1, borderRadius: 14 },
+  photoImage: { width: '100%', height: '100%', borderRadius: 14 },
+  remove: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  label: { fontSize: 15, fontWeight: '600', marginBottom: 8 },
+  hjelp: { fontSize: 13, marginTop: -4, marginBottom: 10 },
+  input: { height: 50, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, fontSize: 15 },
+  multiline: { height: 96, paddingTop: 12, textAlignVertical: 'top' },
+  row: { flexDirection: 'row', gap: 10 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { height: 38, paddingHorizontal: 14, borderRadius: 19, borderWidth: 1, justifyContent: 'center' },
+  chipInput: { minWidth: 160, fontSize: 14 },
+  chipText: { fontSize: 14, fontWeight: '500' },
+  feil: { fontSize: 14, textAlign: 'center' },
+  footer: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12, borderTopWidth: 1 },
+  button: { height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
+  busyRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  buttonText: { fontSize: 16, fontWeight: '600' },
+});

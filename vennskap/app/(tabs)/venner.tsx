@@ -1,6 +1,1 @@
-import PlaceholderScreen from '../../screens/PlaceholderScreen';
-import { tekst } from '../../lib/tekster';
-
-export default function Screen() {
-  return <PlaceholderScreen title={tekst.faner.venner} />;
-}
+export { default } from '../../screens/FriendsScreen';

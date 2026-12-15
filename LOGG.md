@@ -2,6 +2,25 @@
 
 Nyeste oppføring øverst.
 
+## 2026-12-15 (forts.)
+- **Gjort:**
+  - **Navn og personvern:** Appen viser brukernavnet, ikke Google-navnet. Google-navnet kopieres ikke lenger inn i profilen, og søk viser bare brukernavn (`002_navn.sql`, kjørt).
+  - ⚠️ **Sikkerhet:** Innloggingen bruker nå sterk PKCE (SHA-256) via `expo-crypto`. Feilsøkingslinjen og den gamle IP-adressen i Supabase er fjernet.
+  - **Expo Router:** Meny med fem faner (Hjem, Venner, Legg ut, Lån, Profil). Startsiden `app/index.tsx` sender deg til riktig sted. Svart skjerm ved innlogging og utlogging er fikset.
+  - **Tekstfil:** All tekst ligger i `vennskap/lib/tekster.ts`, så engelsk kan legges til senere.
+  - **Profil og Innstillinger:** Endre brukernavn, vise fullt navn til venner og logge ut. Testet og virker.
+  - **BACKLOG.md** er opprettet, og spredte gjøremål er flyttet dit. Nye regler i CLAUDE.md: backlog, og at oppstarten foreslår 3 saker.
+  - **Venner:** Søk, forespørsler (godta, avslå, angre) og venneliste med fjerning (`003_venner.sql`, kjørt). Ikke testet med to kontoer.
+  - **Legg ut:** Bilder (kamera eller bibliotek, opptil 6), felter, kategori og vilkår. Bildene krympes og lastes opp privat. Profilen viser bilder i «Mitt skap». Nye pakker: `expo-image-picker` og `expo-image-manipulator` (installert med `--legacy-peer-deps` på grunn av en versjonskonflikt i valgfrie nettpakker). Utseendet er rettet og ser bra ut.
+- **Status:** Alt over er bygget. Det er ikke bekreftet at det å legge ut en ting med bilde helt til «Mitt skap» virker. Venner er ikke testet med to kontoer.
+- **Neste:**
+  1. Test Legg ut helt til tingen vises i «Mitt skap».
+  2. ⚠️ Sjekk at skjult informasjon (GPS-posisjon) er fjernet fra et opplastet bilde. Last ned bildet fra Supabase Storage og gi det til Claude.
+  3. Legg inn en venn som testbruker i Google og test Venner.
+  4. Hjem: feed med vennenes ting.
+  5. Lån: forespørsel, vilkår, godkjenning, chat og påminnelse.
+- **Åpne spørsmål:** Ingen nye. Se BACKLOG.md.
+
 ## 2026-12-15
 - **Gjort:**
   - **Google-innlogging virker!** Kom fram til «Velg brukernavn»-siden.
