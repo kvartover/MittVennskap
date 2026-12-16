@@ -2,6 +2,25 @@
 
 Nyeste oppføring øverst.
 
+## 2026-12-16
+- **Gjort:**
+  - Testet Legg ut: tingen vises med bilde i «Mitt skap». ✅
+  - ⚠️ **GPS-sjekk bestått:** Opplastet bilde har ingen GPS, telefonmodell eller tidspunkt, og er krympet til 1200×1600. Sjekket på ett bilde fra biblioteket. Kamerabilde er ikke sjekket.
+  - **Detaljside** (`app/ting/[id].tsx`): bilder man kan sveipe i, info og vilkår. For egne ting: **Rediger** (`app/rediger/[id].tsx`) og **Slett**, som ikke tillates mens tingen er lånt ut.
+  - **Forhåndsvisning** før publisering og ved redigering.
+  - **Sveip i bilder** direkte i rutenettet på profilen.
+  - **«Om deg»** (maks 300 tegn) i Innstillinger, vist på profilen. Bare venner ser den (`004_bio.sql`, kjørt).
+  - Knappen på Legg ut er løftet litt.
+  - Prøvde å la en venn teste via Expo Go. **Det går ikke:** Expo Go krever nå at telefonen og Macen er logget inn med samme Expo-konto. Prøvde ngrok og utlogging, så ngrok-pakken ble fjernet igjen. Macen er logget inn på Expo igjen.
+  - Backlog: «Testversjon for venner» er lagt til.
+- **Status:** Detaljside, redigering, sletting, forhåndsvisning, sveip og «Om deg» er bygget, men ikke testet på mobilen. Venner er ikke testet.
+- **Neste:**
+  1. Test detaljside, redigering, sletting, forhåndsvisning, sveip og «Om deg».
+  2. Test Venner med en annen egen Gmail-konto, lagt inn som testbruker. Logg ut og inn i appen.
+  3. Hjem: feed med vennenes ting.
+  4. Lån: forespørsel, vilkår, godkjenning, chat og påminnelse.
+- **Åpne spørsmål:** Når skal vi kjøpe Apple-utviklerkonto, slik at venner kan teste (se BACKLOG.md)?
+
 ## 2026-12-15 (forts.)
 - **Gjort:**
   - **Navn og personvern:** Appen viser brukernavnet, ikke Google-navnet. Google-navnet kopieres ikke lenger inn i profilen, og søk viser bare brukernavn (`002_navn.sql`, kjørt).

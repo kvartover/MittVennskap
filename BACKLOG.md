@@ -15,6 +15,7 @@ Ting vi skal gjøre senere.
 
 ## Innlogging og oppsett
 - **Apple-innlogging.** Krever Apple-utviklerkonto (99 USD/år). Venter til vennene skal teste, eller til lansering.
+- **Testversjon for venner.** Expo Go virker bare for utvikleren selv, fordi telefonen og Macen må være logget inn med samme Expo-konto. Venner trenger derfor en ekte testversjon: en development build eller TestFlight. På iPhone krever det Apple-utviklerkonto (henger sammen med Apple-innlogging). For Android kan vi lage en fil som installeres direkte, uten Apple-konto.
 - **`npm start` i tunnel-modus.** Skal snarveien alltid starte med `--tunnel`? I dag må man skrive `cd vennskap` og `npx expo start --tunnel`.
 - **Pakkeoppdateringer.** `expo-doctor` foreslår små oppdateringer av `expo`, `react-native` og `expo-secure-store`.
 - **Sårbarheter.** Sjekk hva `npm audit` melder om pakker med sårbarheter.
