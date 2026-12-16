@@ -81,6 +81,37 @@ export const tekst = {
     manglerBilde: 'Legg til minst ett bilde.',
     manglerTittel: 'Skriv hva det er.',
     delt: 'Lagt ut! Vennene dine kan se den nå.',
+    endreTittel: 'Endre tingen',
+    forhandsvis: 'Se hvordan det blir',
+    forhandTittel: 'Slik ser vennene dine den',
+    endreMer: 'Endre mer',
+    lagreEndringer: 'Lagre endringer',
+    lagret: 'Lagret!',
+  },
+  ting: {
+    deg: 'Deg',
+    lagtUt: (iso?: string) => {
+      const dag = 86400000;
+      const idag = new Date().setHours(0, 0, 0, 0);
+      const da = iso ? new Date(iso).setHours(0, 0, 0, 0) : idag;
+      const dager = Math.round((idag - da) / dag);
+      if (dager <= 0) return 'lagt ut i dag';
+      if (dager === 1) return 'lagt ut i går';
+      if (dager < 7) return `lagt ut for ${dager} dager siden`;
+      return `lagt ut ${new Date(da).toLocaleDateString('nb-NO', { day: 'numeric', month: 'long' })}`;
+    },
+    bemerkninger: 'Bemerkninger',
+    vilkar: 'Vilkår',
+    ingenVilkar: 'Ingen spesielle vilkår.',
+    tilbake: 'Tilbake',
+    rediger: 'Rediger',
+    slett: 'Slett',
+    slettTittel: 'Slette denne tingen?',
+    slettTekst: 'Tingen og bildene slettes for godt.',
+    avbryt: 'Avbryt',
+    kanIkkeSlette: 'Den er lånt ut eller har en forespørsel, så den kan ikke slettes nå.',
+    ikkeFunnet: 'Fant ikke denne tingen.',
+    bilde: (n: number, av: number) => `Bilde ${n} av ${av}`,
   },
   innstillinger: {
     tittel: 'Innstillinger',
@@ -90,6 +121,9 @@ export const tekst = {
     visNavnHjelp: 'Bare vennene dine ser det. Andre ser bare brukernavnet.',
     navn: 'For- og etternavn',
     navnMangler: 'Skriv inn navnet ditt, eller slå av «Vis fullt navn».',
+    bio: 'Om deg',
+    bioHjelp: 'Noen linjer om deg selv, eller hva du gjerne låner ut. Bare vennene dine ser det.',
+    bioPlassholder: 'F.eks. Elsker vintage og har mange kjoler i str. M',
     lagre: 'Lagre',
     lagret: 'Lagret!',
     loggUt: 'Logg ut',

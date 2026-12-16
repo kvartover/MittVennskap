@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   Image,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -20,19 +21,24 @@ import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/session';
 import { useTheme, type Theme } from '../lib/theme';
 import { tekst } from '../lib/tekster';
-import { lastOppBilde, slettBilder } from '../lib/bilder';
+import { bildeLenker, lastOppBilde, slettBilder } from '../lib/bilder';
+import TingVisning from '../components/TingVisning';
 
 const MAKS_BILDER = 6;
 const KATEGORIER = ['klaer', 'sko', 'accessories', 'annet'] as const;
 type Kategori = (typeof KATEGORIER)[number];
+// Et bilde er enten nytt (bare uri) eller allerede lastet opp (har sti).
+type Bilde = { uri: string; sti?: string };
 
-export default function LeggUtScreen() {
+export default function LeggUtScreen({ redigerId }: { redigerId?: string }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const { session } = useSession();
+  const { session, username } = useSession();
   const userId = session?.user.id;
 
-  const [bilder, setBilder] = useState<string[]>([]);
+  const [bilder, setBilder] = useState<Bilde[]>([]);
+  const [opprinnelige, setOpprinnelige] = useState<string[]>([]);
+  const [forhand, setForhand] = useState(false);
   const [tittel, setTittel] = useState('');
   const [kategori, setKategori] = useState<Kategori>('klaer');
   const [storrelse, setStorrelse] = useState('');
@@ -44,8 +50,28 @@ export default function LeggUtScreen() {
   const [busy, setBusy] = useState(false);
   const [feil, setFeil] = useState<string | null>(null);
 
+  // Ved redigering: hent tingen og fyll inn feltene.
+  useEffect(() => {
+    if (!redigerId) return;
+    (async () => {
+      const { data } = await supabase.from('items').select('*').eq('id', redigerId).single();
+      if (!data) return;
+      const lenker = await bildeLenker(data.image_paths);
+      setBilder(data.image_paths.map((sti: string) => ({ uri: lenker[sti], sti })).filter((b: Bilde) => b.uri));
+      setOpprinnelige(data.image_paths);
+      setTittel(data.title);
+      setKategori(data.category);
+      setStorrelse(data.size ?? '');
+      setMerke(data.brand ?? '');
+      setNotater(data.notes ?? '');
+      setVilkar(data.terms);
+      setEgneVilkar(data.terms.filter((v: string) => !tekst.leggUt.standardVilkar.includes(v)));
+    })();
+  }, [redigerId]);
+
   function nullstill() {
     setBilder([]);
+    setOpprinnelige([]);
     setTittel('');
     setKategori('klaer');
     setStorrelse('');
@@ -72,7 +98,7 @@ export default function LeggUtScreen() {
       return;
     }
     const res = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 1, exif: false });
-    if (!res.canceled) setBilder((b) => [...b, ...res.assets.map((a) => a.uri)].slice(0, MAKS_BILDER));
+    if (!res.canceled) setBilder((b) => [...b, ...res.assets.map((a) => ({ uri: a.uri }))].slice(0, MAKS_BILDER));
   }
 
   async function velgBilder() {
@@ -83,7 +109,7 @@ export default function LeggUtScreen() {
       quality: 1,
       exif: false,
     });
-    if (!res.canceled) setBilder((b) => [...b, ...res.assets.map((a) => a.uri)].slice(0, MAKS_BILDER));
+    if (!res.canceled) setBilder((b) => [...b, ...res.assets.map((a) => ({ uri: a.uri }))].slice(0, MAKS_BILDER));
   }
 
   function veksleVilkar(v: string) {
@@ -99,30 +125,54 @@ export default function LeggUtScreen() {
     setNyttVilkar(null);
   }
 
-  async function del() {
-    if (!userId || busy) return;
+  // Sjekk feltene og vis forhåndsvisning før publisering.
+  function forhandsvis() {
     if (bilder.length === 0) return setFeil(tekst.leggUt.manglerBilde);
     if (!tittel.trim()) return setFeil(tekst.leggUt.manglerTittel);
+    setFeil(null);
+    setForhand(true);
+  }
 
+  async function publiser() {
+    if (!userId || busy) return;
     setBusy(true);
     setFeil(null);
     const opplastet: string[] = [];
     try {
-      for (const uri of bilder) opplastet.push(await lastOppBilde(userId, uri));
-      const { error } = await supabase.from('items').insert({
+      const stier: string[] = [];
+      for (const b of bilder) {
+        if (b.sti) stier.push(b.sti);
+        else {
+          const sti = await lastOppBilde(userId, b.uri);
+          opplastet.push(sti);
+          stier.push(sti);
+        }
+      }
+      const felt = {
         title: tittel.trim().slice(0, 80),
         category: kategori,
         size: storrelse.trim() || null,
         brand: merke.trim() || null,
         notes: notater.trim() || null,
         terms: vilkar,
-        image_paths: opplastet,
-      });
+        image_paths: stier,
+      };
+      const { error } = redigerId
+        ? await supabase.from('items').update(felt).eq('id', redigerId)
+        : await supabase.from('items').insert(felt);
       if (error) throw error;
-      nullstill();
-      Alert.alert(tekst.leggUt.delt);
-      router.navigate('/profil');
+      // Slett bilder som ble fjernet under redigering.
+      await slettBilder(opprinnelige.filter((s) => !stier.includes(s)));
+      setForhand(false);
+      if (redigerId) {
+        router.back();
+      } else {
+        nullstill();
+        Alert.alert(tekst.leggUt.delt);
+        router.navigate('/profil');
+      }
     } catch {
+      setForhand(false);
       // Rydd opp bilder som ble lastet opp før feilen.
       await slettBilder(opplastet);
       setFeil(tekst.felles.noeGikkGalt);
@@ -139,10 +189,10 @@ export default function LeggUtScreen() {
       style={[styles.flex, { backgroundColor: t.bg }]}
     >
       <ScrollView
-        contentContainerStyle={[styles.container, { paddingTop: insets.top + 16 }]}
+        contentContainerStyle={[styles.container, { paddingTop: redigerId ? 16 : insets.top + 16 }]}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={[styles.title, { color: t.text }]}>{tekst.leggUt.tittel}</Text>
+        {!redigerId && <Text style={[styles.title, { color: t.text }]}>{tekst.leggUt.tittel}</Text>}
 
         <View style={styles.photos}>
           {bilder.length < MAKS_BILDER && (
@@ -161,11 +211,11 @@ export default function LeggUtScreen() {
               )}
             </Pressable>
           )}
-          {bilder.map((uri) => (
+          {bilder.map(({ uri }) => (
             <View key={uri} style={styles.photo}>
               <Image source={{ uri }} style={styles.photoImage} />
               <Pressable
-                onPress={() => setBilder((b) => b.filter((x) => x !== uri))}
+                onPress={() => setBilder((b) => b.filter((x) => x.uri !== uri))}
                 accessibilityLabel={tekst.leggUt.fjernBilde}
                 hitSlop={8}
                 style={[styles.remove, { backgroundColor: t.surface }]}
@@ -241,7 +291,7 @@ export default function LeggUtScreen() {
 
       <View style={[styles.footer, { borderTopColor: t.border, backgroundColor: t.bg }]}>
         <Pressable
-          onPress={del}
+          onPress={forhandsvis}
           disabled={busy}
           accessibilityRole="button"
           style={({ pressed }) => [
@@ -255,10 +305,62 @@ export default function LeggUtScreen() {
               <Text style={[styles.buttonText, { color: t.onFill }]}>{tekst.leggUt.laster}</Text>
             </View>
           ) : (
-            <Text style={[styles.buttonText, { color: t.onFill }]}>{tekst.leggUt.del}</Text>
+            <Text style={[styles.buttonText, { color: t.onFill }]}>{tekst.leggUt.forhandsvis}</Text>
           )}
         </Pressable>
       </View>
+
+      <Modal visible={forhand} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setForhand(false)}>
+        <View style={[styles.flex, { backgroundColor: t.bg }]}>
+          <Text style={[styles.forhandTittel, { color: t.muted, borderBottomColor: t.border }]}>
+            {tekst.leggUt.forhandTittel}
+          </Text>
+          <TingVisning
+            ting={{
+              bilder: bilder.map((b) => b.uri),
+              tittel: tittel.trim(),
+              kategori,
+              storrelse: storrelse.trim() || null,
+              merke: merke.trim() || null,
+              notater: notater.trim() || null,
+              vilkar,
+              eierNavn: `@${username ?? ''}`,
+            }}
+          />
+          <View style={[styles.footer, styles.footerRow, { borderTopColor: t.border }]}>
+            <Pressable
+              onPress={() => setForhand(false)}
+              disabled={busy}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                styles.button,
+                styles.outlineButton,
+                { borderColor: t.border, transform: [{ scale: pressed ? 0.96 : 1 }] },
+              ]}
+            >
+              <Text style={[styles.buttonText, { color: t.text }]}>{tekst.leggUt.endreMer}</Text>
+            </Pressable>
+            <Pressable
+              onPress={publiser}
+              disabled={busy}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                styles.button,
+                styles.flex,
+                { backgroundColor: t.fill, transform: [{ scale: pressed ? 0.96 : 1 }] },
+              ]}
+            >
+              {busy ? (
+                <ActivityIndicator color={t.onFill} />
+              ) : (
+                <Text style={[styles.buttonText, { color: t.onFill }]}>
+                  {redigerId ? tekst.leggUt.lagreEndringer : tekst.leggUt.del}
+                </Text>
+              )}
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
     </KeyboardAvoidingView>
   );
 }
@@ -356,8 +458,11 @@ const styles = StyleSheet.create({
   chipInput: { minWidth: 160, fontSize: 14 },
   chipText: { fontSize: 14, fontWeight: '500' },
   feil: { fontSize: 14, textAlign: 'center' },
-  footer: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12, borderTopWidth: 1 },
+  footer: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 24, borderTopWidth: 1 },
   button: { height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
   busyRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  footerRow: { flexDirection: 'row', gap: 10, paddingBottom: 32 },
+  outlineButton: { borderWidth: 1, paddingHorizontal: 20 },
+  forhandTittel: { fontSize: 13, fontWeight: '600', textAlign: 'center', paddingVertical: 14, borderBottomWidth: 1 },
   buttonText: { fontSize: 16, fontWeight: '600' },
 });

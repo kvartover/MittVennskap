@@ -24,6 +24,7 @@ export default function SettingsScreen() {
   const [username, setUsername] = useState(lagretBrukernavn ?? '');
   const [visNavn, setVisNavn] = useState(false);
   const [navn, setNavn] = useState('');
+  const [bio, setBio] = useState('');
   const [busy, setBusy] = useState(false);
   const [melding, setMelding] = useState<string | null>(null);
 
@@ -32,10 +33,11 @@ export default function SettingsScreen() {
     if (!userId) return;
     supabase
       .from('profiles')
-      .select('display_name')
+      .select('display_name, bio')
       .eq('id', userId)
       .single()
       .then(({ data }) => {
+        setBio(data?.bio ?? '');
         if (data?.display_name) {
           setVisNavn(true);
           setNavn(data.display_name);
@@ -60,7 +62,7 @@ export default function SettingsScreen() {
     setMelding(null);
     const { error } = await supabase
       .from('profiles')
-      .update({ username, display_name: visNavn ? navn.trim().slice(0, 60) : null })
+      .update({ username, display_name: visNavn ? navn.trim().slice(0, 60) : null, bio: bio.trim().slice(0, 300) || null })
       .eq('id', userId);
     setBusy(false);
     if (error) {
@@ -121,6 +123,22 @@ export default function SettingsScreen() {
         )}
       </View>
 
+      <View style={styles.group}>
+        <Text style={[styles.label, { color: t.text }]}>{tekst.innstillinger.bio}</Text>
+        <Text style={[styles.help, { color: t.muted }]}>{tekst.innstillinger.bioHjelp}</Text>
+        <TextInput
+          value={bio}
+          onChangeText={setBio}
+          placeholder={tekst.innstillinger.bioPlassholder}
+          placeholderTextColor={t.muted}
+          multiline
+          maxLength={300}
+          accessibilityLabel={tekst.innstillinger.bio}
+          style={[styles.bio, { backgroundColor: t.surface, borderColor: t.border, color: t.text }]}
+        />
+        <Text style={[styles.teller, { color: t.muted }]}>{bio.length}/300</Text>
+      </View>
+
       {melding && <Text style={[styles.melding, { color: t.text }]}>{melding}</Text>}
 
       <Pressable
@@ -174,6 +192,8 @@ const styles = StyleSheet.create({
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   switchLabel: { flex: 1 },
   melding: { fontSize: 14, textAlign: 'center' },
+  bio: { minHeight: 100, borderRadius: 14, borderWidth: 1, padding: 14, paddingTop: 12, fontSize: 16, textAlignVertical: 'top' },
+  teller: { fontSize: 12, textAlign: 'right' },
   button: { height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
   outline: { borderWidth: 1 },
   buttonText: { fontSize: 16, fontWeight: '600' },

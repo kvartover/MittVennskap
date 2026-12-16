@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -8,6 +8,7 @@ import { useSession } from '../lib/session';
 import { useTheme } from '../lib/theme';
 import { tekst } from '../lib/tekster';
 import { bildeLenker } from '../lib/bilder';
+import BildeKarusell from '../components/BildeKarusell';
 
 type Ting = { id: string; title: string; image_paths: string[] };
 
@@ -18,6 +19,7 @@ export default function ProfileScreen() {
   const userId = session?.user.id;
 
   const [fulltNavn, setFulltNavn] = useState<string | null>(null);
+  const [bio, setBio] = useState<string | null>(null);
   const [skap, setSkap] = useState<Ting[]>([]);
   const [utlant, setUtlant] = useState<Ting[]>([]);
   const [antallVenner, setAntallVenner] = useState(0);
@@ -31,21 +33,22 @@ export default function ProfileScreen() {
       if (!userId) return;
       (async () => {
         const [profil, ting, venner, lan, ute] = await Promise.all([
-          supabase.from('profiles').select('display_name').eq('id', userId).single(),
+          supabase.from('profiles').select('display_name, bio').eq('id', userId).single(),
           supabase.from('items').select('id, title, image_paths').eq('owner_id', userId).eq('is_active', true),
           supabase.from('friendships').select('id', { count: 'exact', head: true }).eq('status', 'accepted'),
           supabase.from('loans').select('id', { count: 'exact', head: true }).in('status', ['active', 'returned']),
           supabase.from('loans').select('items(id, title, image_paths)').eq('owner_id', userId).eq('status', 'active'),
         ]);
         setFulltNavn(profil.data?.display_name ?? null);
+        setBio(profil.data?.bio ?? null);
         setSkap(ting.data ?? []);
         setAntallVenner(venner.count ?? 0);
         setAntallLan(lan.count ?? 0);
         const utlantListe: Ting[] = (ute.data ?? []).flatMap((l: any) => (l.items ? [l.items] : []));
         setUtlant(utlantListe);
-        // Første bilde av hver ting, som midlertidige private lenker.
-        const forsteBilder = [...(ting.data ?? []), ...utlantListe].flatMap((x) => x.image_paths.slice(0, 1));
-        setLenker(await bildeLenker([...new Set(forsteBilder)]));
+        // Alle bildene, som midlertidige private lenker.
+        const alleBilder = [...(ting.data ?? []), ...utlantListe].flatMap((x) => x.image_paths);
+        setLenker(await bildeLenker([...new Set(alleBilder)]));
       })();
     }, [userId]),
   );
@@ -82,6 +85,7 @@ export default function ProfileScreen() {
         </View>
         <Text style={[styles.name, { color: t.text }]}>{tittel}</Text>
         {fulltNavn && <Text style={[styles.username, { color: t.muted }]}>@{username}</Text>}
+        {bio && <Text style={[styles.bio, { color: t.text }]}>{bio}</Text>}
         <View style={styles.privateRow}>
           <Ionicons name="lock-closed-outline" size={13} color={t.muted} />
           <Text style={[styles.small, { color: t.muted }]}>{tekst.profil.privat}</Text>
@@ -127,10 +131,13 @@ export default function ProfileScreen() {
         <View style={styles.grid}>
           {visning.map((ting) => (
             <View key={ting.id} style={[styles.tile, { backgroundColor: t.accentSoft }]}>
-              {lenker[ting.image_paths[0]] && (
-                <Image source={{ uri: lenker[ting.image_paths[0]] }} style={StyleSheet.absoluteFill} />
-              )}
-              <Text numberOfLines={1} style={[styles.tileLabel, { backgroundColor: t.surface, color: t.text }]}>
+              <BildeKarusell
+                uris={ting.image_paths.map((s) => lenker[s]).filter(Boolean)}
+                style={StyleSheet.absoluteFill}
+                onPress={() => router.push(`/ting/${ting.id}`)}
+                smaPrikker
+              />
+              <Text pointerEvents="none" numberOfLines={1} style={[styles.tileLabel, { backgroundColor: t.surface, color: t.text }]}>
                 {ting.title}
               </Text>
             </View>
@@ -150,6 +157,7 @@ const styles = StyleSheet.create({
   avatarText: { fontSize: 32, fontWeight: '600' },
   name: { fontSize: 24, fontWeight: '600', letterSpacing: -0.4 },
   username: { fontSize: 14 },
+  bio: { fontSize: 15, lineHeight: 21, textAlign: 'center', marginTop: 4, paddingHorizontal: 12 },
   privateRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
   small: { fontSize: 13 },
   stats: { flexDirection: 'row', paddingVertical: 14, borderRadius: 18, borderWidth: 1 },

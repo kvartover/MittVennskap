@@ -63,6 +63,18 @@ export default function RootLayout() {
         </Stack.Protected>
         <Stack.Protected guard={!!session && !!username} redirectTo="index">
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="ting/[id]" />
+          <Stack.Screen
+            name="rediger/[id]"
+            options={{
+              headerShown: true,
+              title: tekst.leggUt.endreTittel,
+              headerBackButtonDisplayMode: 'minimal',
+              headerStyle: { backgroundColor: t.bg },
+              headerTintColor: t.text,
+              headerShadowVisible: false,
+            }}
+          />
           <Stack.Screen
             name="innstillinger"
             options={{
