@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../components/Tekst';
 import { signInWithGoogle } from '../lib/auth';
 import { logoFont, useTheme } from '../lib/theme';
 import { tekst } from '../lib/tekster';

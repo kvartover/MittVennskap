@@ -1,14 +1,6 @@
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '../components/Tekst';
 import { supabase } from '../lib/supabase';
 import { logoFont, useTheme } from '../lib/theme';
 import { tekst } from '../lib/tekster';

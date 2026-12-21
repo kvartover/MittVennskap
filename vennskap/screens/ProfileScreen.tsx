@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../components/Tekst';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -8,9 +9,8 @@ import { useSession } from '../lib/session';
 import { useTheme } from '../lib/theme';
 import { tekst } from '../lib/tekster';
 import { bildeLenker } from '../lib/bilder';
-import BildeKarusell from '../components/BildeKarusell';
+import TingRutenett, { type Ting } from '../components/TingRutenett';
 
-type Ting = { id: string; title: string; image_paths: string[] };
 
 export default function ProfileScreen() {
   const t = useTheme();
@@ -128,21 +128,7 @@ export default function ProfileScreen() {
           {fane === 'skap' ? tekst.profil.tomtSkap : tekst.profil.ingenUtlant}
         </Text>
       ) : (
-        <View style={styles.grid}>
-          {visning.map((ting) => (
-            <View key={ting.id} style={[styles.tile, { backgroundColor: t.accentSoft }]}>
-              <BildeKarusell
-                uris={ting.image_paths.map((s) => lenker[s]).filter(Boolean)}
-                style={StyleSheet.absoluteFill}
-                onPress={() => router.push(`/ting/${ting.id}`)}
-                smaPrikker
-              />
-              <Text pointerEvents="none" numberOfLines={1} style={[styles.tileLabel, { backgroundColor: t.surface, color: t.text }]}>
-                {ting.title}
-              </Text>
-            </View>
-          ))}
-        </View>
+        <TingRutenett ting={visning} lenker={lenker} />
       )}
     </ScrollView>
   );
@@ -168,7 +154,4 @@ const styles = StyleSheet.create({
   segmentButton: { flex: 1, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   segmentText: { fontSize: 14, fontWeight: '600' },
   empty: { fontSize: 15, textAlign: 'center', marginTop: 24 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  tile: { width: '31.5%', aspectRatio: 4 / 5, borderRadius: 14, justifyContent: 'flex-end', padding: 6, overflow: 'hidden' },
-  tileLabel: { fontSize: 11, fontWeight: '500', paddingVertical: 3, paddingHorizontal: 7, borderRadius: 8, overflow: 'hidden' },
 });

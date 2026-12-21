@@ -1,16 +1,7 @@
 import { useCallback, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '../components/Tekst';
+import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { supabase } from '../lib/supabase';
@@ -189,6 +180,7 @@ export default function FriendsScreen() {
           venner.map((v) => (
             <Pressable
               key={v.id}
+              onPress={() => router.push(`/venn/${v.other_id}`)}
               onLongPress={() => fjernVenn(v)}
               accessibilityHint={tekst.venner.fjern}
               style={({ pressed }) => [styles.friendRow, { opacity: pressed ? 0.7 : 1 }]}

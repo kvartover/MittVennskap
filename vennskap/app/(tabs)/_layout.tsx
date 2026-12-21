@@ -1,4 +1,5 @@
 import { StyleSheet, View, type ColorValue } from 'react-native';
+import { Text } from '../../components/Tekst';
 import { Tabs } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../../lib/theme';
@@ -12,6 +13,16 @@ function icon(name: IconName) {
   );
 }
 
+// Navnet under ikonet, med en liten strek under fanen du står på.
+function label({ focused, color, children }: { focused: boolean; color: ColorValue; children: string }) {
+  return (
+    <View style={styles.label}>
+      <Text style={[styles.labelTekst, { color }]}>{children}</Text>
+      <View style={[styles.strek, { backgroundColor: focused ? color : 'transparent' }]} />
+    </View>
+  );
+}
+
 export default function TabsLayout() {
   const t = useTheme();
   return (
@@ -22,6 +33,7 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: t.muted,
         tabBarStyle: { backgroundColor: t.surface, borderTopColor: t.border },
         sceneStyle: { backgroundColor: t.bg },
+        tabBarLabel: label,
       }}
     >
       <Tabs.Screen name="hjem" options={{ title: tekst.faner.hjem, tabBarIcon: icon('home-outline') }} />
@@ -46,5 +58,8 @@ export default function TabsLayout() {
 }
 
 const styles = StyleSheet.create({
+  label: { alignItems: 'center' },
+  labelTekst: { fontSize: 10, fontWeight: '500' },
+  strek: { width: 16, height: 2, borderRadius: 1, marginTop: 3 },
   plus: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
 });

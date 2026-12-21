@@ -2,6 +2,37 @@
 
 Nyeste oppføring øverst.
 
+## 2026-12-21
+- **Gjort:**
+  - **Innlogging:** Login og brukernavn vises nå direkte fra rotoppsettet, og svart skjerm ved utlogging er fikset. Google spør alltid hvilken konto du vil bruke.
+  - **Venner og Hjem:** Man kan trykke seg inn på vennens profil og se «Skapet til X». Hjem viser en feed med vennenes ting, med kategorifilter og merkene «Ledig» og «Utlånt».
+  - **Lån:**
+    - Forespørsel med egen kalender, melding og vilkår (`005_lan.sql`, kjørt).
+    - Lån-fanen har «Jeg låner ut» og «Jeg låner».
+    - Utleier kan svare med «Godkjenn utlån» og markere «Utlevert».
+    - Låners melding vises på alle pågående lån.
+  - **Blokkere datoer og maks lånetid** (`006_blokker_og_lanetid.sql`, kjørt).
+    - Eieren kan blokkere datoer på tingen eller når den legges ut.
+    - Eieren kan velge maks lånetid. Kalenderen stopper ved grensen, og databasen avviser for lange lån.
+    - ⚠️ **Personvern:** Bare eieren ser blokkeringene. Venner ser bare at dagene er opptatt.
+  - **Design:**
+    - Menyen har fått en strek under aktiv fane.
+    - Hjem har overskriften «I mine vennskap».
+    - Fra- og Til-boksene i låneskjemaet er mindre, og meldingsfeltet ligger nå over kalenderen.
+  - **Skrift:** Nunito i hele appen via `components/Tekst.tsx`. Logoen bruker fortsatt Palanquin Dark.
+  - **Lys/mørk modus** kan velges under Innstillinger. Valget lagres bare på telefonen.
+  - **Backlog:** Lagt til punkter fra det gamle Lovable-prosjektet: favoritter, søk og filter, forleng lån, «Ledig fra …», passform og tilstand, og grønn for «Ledig». «Velge mørk/lys modus» er fjernet fordi den er gjort.
+- **Status:**
+  - Testet og virker: forespørsel, godkjenning og Utlevert.
+  - Ikke testet på mobilen: Levert tilbake, blokkering, maks lånetid, Nunito, lys/mørk-valget og det nye låneskjemaet.
+- **Neste:**
+  1. Test punktene over, gjerne sammen med en venn.
+  2. Lån steg 2: chat per lån.
+  3. Lån steg 3: påminnelse om å levere tilbake.
+- **Åpne spørsmål:**
+  - Når skal vi kjøpe Apple-utviklerkonto, slik at venner kan teste?
+  - Skal «Ledig» få grønn farge?
+
 ## 2026-12-16
 - **Gjort:**
   - Testet Legg ut: tingen vises med bilde i «Mitt skap». ✅

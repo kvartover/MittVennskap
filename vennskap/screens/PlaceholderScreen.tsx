@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '../components/Tekst';
 import { useTheme } from '../lib/theme';
 import { tekst } from '../lib/tekster';
 

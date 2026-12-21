@@ -1,12 +1,15 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../components/Tekst';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/session';
 import { useTheme } from '../lib/theme';
 import { tekst } from '../lib/tekster';
 import { bildeLenker, slettBilder } from '../lib/bilder';
 import TingVisning, { type TingData } from '../components/TingVisning';
+import { fraDato } from '../lib/datoer';
 
 export default function TingScreen() {
   const t = useTheme();
@@ -19,6 +22,7 @@ export default function TingScreen() {
   const [egen, setEgen] = useState(false);
   const [finnes, setFinnes] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [utlantTil, setUtlantTil] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -36,7 +40,11 @@ export default function TingScreen() {
             .maybeSingle();
           eierNavn = p?.display_name ?? `@${p?.username ?? ''}`;
         }
-        const lenker = await bildeLenker(data.image_paths);
+        const [lenker, { data: ute }] = await Promise.all([
+          bildeLenker(data.image_paths),
+          supabase.rpc('items_lent_now', { p_items: [id] }),
+        ]);
+        setUtlantTil(ute?.[0]?.end_date ?? null);
         setEgen(minTing);
         setStier(data.image_paths);
         setTing({
@@ -46,7 +54,7 @@ export default function TingScreen() {
           storrelse: data.size,
           merke: data.brand,
           notater: data.notes,
-          vilkar: data.terms,
+          vilkar: data.max_days ? [tekst.leggUt.maksTekst(data.max_days), ...data.terms] : data.terms,
           eierNavn,
           lagtUt: data.created_at,
         });
@@ -99,7 +107,33 @@ export default function TingScreen() {
 
   return (
     <View style={[styles.flex, { backgroundColor: t.bg }]}>
-      <TingVisning ting={ting} onTilbake={() => router.back()} />
+      <TingVisning
+        ting={ting}
+        onTilbake={() => router.back()}
+        status={
+          utlantTil
+            ? {
+                tekst: tekst.lan.utlantTil(fraDato(utlantTil).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short' })),
+                ledig: false,
+              }
+            : { tekst: tekst.lan.ledig, ledig: true }
+        }
+      />
+      {!egen && (
+        <View style={[styles.footer, { borderTopColor: t.border }]}>
+          <Pressable
+            onPress={() => router.push(`/lane/${id}`)}
+            accessibilityRole="button"
+            style={({ pressed }) => [
+              styles.button,
+              styles.flex,
+              { backgroundColor: t.fill, transform: [{ scale: pressed ? 0.96 : 1 }] },
+            ]}
+          >
+            <Text style={[styles.buttonText, { color: t.onFill }]}>{tekst.lan.vilLane}</Text>
+          </Pressable>
+        </View>
+      )}
       {egen && (
         <View style={[styles.footer, { borderTopColor: t.border }]}>
           <Pressable
@@ -112,6 +146,19 @@ export default function TingScreen() {
             ]}
           >
             <Text style={[styles.buttonText, { color: t.text }]}>{tekst.ting.slett}</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => router.push(`/blokker/${id}`)}
+            disabled={busy}
+            accessibilityRole="button"
+            accessibilityLabel={tekst.ting.blokker}
+            style={({ pressed }) => [
+              styles.button,
+              styles.ikonKnapp,
+              { borderWidth: 1, borderColor: t.border, transform: [{ scale: pressed ? 0.96 : 1 }] },
+            ]}
+          >
+            <Ionicons name="calendar-outline" size={22} color={t.text} />
           </Pressable>
           <Pressable
             onPress={() => router.push(`/rediger/${id}`)}
@@ -136,5 +183,6 @@ const styles = StyleSheet.create({
   senter: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   footer: { flexDirection: 'row', gap: 10, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 32, borderTopWidth: 1 },
   button: { height: 54, paddingHorizontal: 24, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
+  ikonKnapp: { width: 54, paddingHorizontal: 0 },
   buttonText: { fontSize: 16, fontWeight: '600' },
 });

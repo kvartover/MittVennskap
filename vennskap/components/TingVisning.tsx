@@ -1,4 +1,5 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from './Tekst';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../lib/theme';
@@ -18,7 +19,15 @@ export type TingData = {
 };
 
 // Slik ser «annonsen» ut. Brukes både på detaljsiden og i forhåndsvisningen.
-export default function TingVisning({ ting, onTilbake }: { ting: TingData; onTilbake?: () => void }) {
+export default function TingVisning({
+  ting,
+  onTilbake,
+  status,
+}: {
+  ting: TingData;
+  onTilbake?: () => void;
+  status?: { tekst: string; ledig: boolean };
+}) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -49,6 +58,18 @@ export default function TingVisning({ ting, onTilbake }: { ting: TingData; onTil
 
       <View style={styles.innhold}>
         <View>
+          {status && (
+            <Text
+              style={[
+                styles.merke,
+                status.ledig
+                  ? { backgroundColor: t.accentSoft, color: t.accent }
+                  : { backgroundColor: t.surface, color: t.muted, borderColor: t.border, borderWidth: 1 },
+              ]}
+            >
+              {status.tekst}
+            </Text>
+          )}
           <Text style={[styles.tittel, { color: t.text }]}>{ting.tittel}</Text>
           <View style={styles.eier}>
             <View style={[styles.avatar, { backgroundColor: t.accentSoft }]}>
@@ -113,6 +134,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   innhold: { padding: 20, paddingBottom: 32, gap: 24 },
+  merke: {
+    alignSelf: 'flex-start',
+    fontSize: 12,
+    fontWeight: '600',
+    paddingVertical: 4,
+    paddingHorizontal: 10,
+    borderRadius: 10,
+    overflow: 'hidden',
+    marginBottom: 10,
+  },
   tittel: { fontSize: 28, fontWeight: '600', letterSpacing: -0.5 },
   eier: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14 },
   avatar: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },

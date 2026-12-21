@@ -1,18 +1,6 @@
 import { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Image,
-  KeyboardAvoidingView,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '../components/Tekst';
 import { router } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,6 +11,8 @@ import { useTheme, type Theme } from '../lib/theme';
 import { tekst } from '../lib/tekster';
 import { bildeLenker, lastOppBilde, slettBilder } from '../lib/bilder';
 import TingVisning from '../components/TingVisning';
+import Kalender from '../components/Kalender';
+import { periode } from '../lib/datoer';
 
 const MAKS_BILDER = 6;
 const KATEGORIER = ['klaer', 'sko', 'accessories', 'annet'] as const;
@@ -45,6 +35,12 @@ export default function LeggUtScreen({ redigerId }: { redigerId?: string }) {
   const [merke, setMerke] = useState('');
   const [notater, setNotater] = useState('');
   const [vilkar, setVilkar] = useState<string[]>([]);
+  const [maksDager, setMaksDager] = useState<number | null>(null);
+  // Blokkerte perioder for en ny ting. Lagres når tingen er lagt ut.
+  const [blokker, setBlokker] = useState<{ start: string; end: string }[]>([]);
+  const [visKalender, setVisKalender] = useState(false);
+  const [blokkStart, setBlokkStart] = useState<string | null>(null);
+  const [blokkSlutt, setBlokkSlutt] = useState<string | null>(null);
   const [egneVilkar, setEgneVilkar] = useState<string[]>([]);
   const [nyttVilkar, setNyttVilkar] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -65,6 +61,7 @@ export default function LeggUtScreen({ redigerId }: { redigerId?: string }) {
       setMerke(data.brand ?? '');
       setNotater(data.notes ?? '');
       setVilkar(data.terms);
+      setMaksDager(data.max_days ?? null);
       setEgneVilkar(data.terms.filter((v: string) => !tekst.leggUt.standardVilkar.includes(v)));
     })();
   }, [redigerId]);
@@ -78,6 +75,9 @@ export default function LeggUtScreen({ redigerId }: { redigerId?: string }) {
     setMerke('');
     setNotater('');
     setVilkar([]);
+    setMaksDager(null);
+    setBlokker([]);
+    setVisKalender(false);
     setEgneVilkar([]);
     setNyttVilkar(null);
     setFeil(null);
@@ -155,12 +155,21 @@ export default function LeggUtScreen({ redigerId }: { redigerId?: string }) {
         brand: merke.trim() || null,
         notes: notater.trim() || null,
         terms: vilkar,
+        max_days: maksDager,
         image_paths: stier,
       };
-      const { error } = redigerId
-        ? await supabase.from('items').update(felt).eq('id', redigerId)
-        : await supabase.from('items').insert(felt);
+      const { data: lagret, error } = redigerId
+        ? await supabase.from('items').update(felt).eq('id', redigerId).select('id').single()
+        : await supabase.from('items').insert(felt).select('id').single();
       if (error) throw error;
+      // Tingen er lagret. Feiler blokkeringene, kan de legges til senere.
+      let blokkFeil = false;
+      if (!redigerId && blokker.length > 0) {
+        const { error: bf } = await supabase
+          .from('item_blocks')
+          .insert(blokker.map((b) => ({ item_id: lagret.id, start_date: b.start, end_date: b.end })));
+        blokkFeil = !!bf;
+      }
       // Slett bilder som ble fjernet under redigering.
       await slettBilder(opprinnelige.filter((s) => !stier.includes(s)));
       setForhand(false);
@@ -168,7 +177,7 @@ export default function LeggUtScreen({ redigerId }: { redigerId?: string }) {
         router.back();
       } else {
         nullstill();
-        Alert.alert(tekst.leggUt.delt);
+        Alert.alert(tekst.leggUt.delt, blokkFeil ? tekst.leggUt.blokkFeil : undefined);
         router.navigate('/profil');
       }
     } catch {
@@ -262,6 +271,82 @@ export default function LeggUtScreen({ redigerId }: { redigerId?: string }) {
           />
         </Felt>
 
+        <Felt t={t} label={tekst.leggUt.maksLanetid} hjelp={tekst.leggUt.maksHjelp}>
+          <View style={styles.chips}>
+            {tekst.leggUt.lanetider.map((v) => (
+              <Chip
+                key={v.label}
+                t={t}
+                label={v.label}
+                valgt={v.dager === maksDager}
+                onPress={() => setMaksDager(v.dager)}
+              />
+            ))}
+          </View>
+        </Felt>
+
+        <Felt t={t} label={tekst.blokker.tittel} hjelp={tekst.leggUt.blokkHjelp}>
+          {redigerId ? (
+            <View style={styles.chips}>
+              <Chip t={t} label={tekst.leggUt.velgDatoer} stiplet onPress={() => router.push(`/blokker/${redigerId}`)} />
+            </View>
+          ) : (
+            <>
+              <View style={styles.chips}>
+                {blokker.map((b, i) => (
+                  <Chip
+                    key={`${b.start}-${i}`}
+                    t={t}
+                    label={`${periode(b.start, b.end)}  ×`}
+                    valgt
+                    onPress={() => setBlokker(blokker.filter((_, j) => j !== i))}
+                  />
+                ))}
+                {!visKalender && (
+                  <Chip t={t} label={tekst.leggUt.velgDatoer} stiplet onPress={() => setVisKalender(true)} />
+                )}
+              </View>
+              {visKalender && (
+                <>
+                  <Kalender
+                    start={blokkStart}
+                    slutt={blokkSlutt}
+                    opptatt={blokker}
+                    onVelg={(a, b) => {
+                      setBlokkStart(a);
+                      setBlokkSlutt(b);
+                    }}
+                  />
+                  <View style={styles.chips}>
+                    <Chip
+                      t={t}
+                      label={tekst.ting.avbryt}
+                      onPress={() => {
+                        setVisKalender(false);
+                        setBlokkStart(null);
+                        setBlokkSlutt(null);
+                      }}
+                    />
+                    {blokkStart && (
+                      <Chip
+                        t={t}
+                        label={`${tekst.blokker.lagre} ${periode(blokkStart, blokkSlutt ?? blokkStart)}`}
+                        valgt
+                        onPress={() => {
+                          setBlokker([...blokker, { start: blokkStart, end: blokkSlutt ?? blokkStart }]);
+                          setBlokkStart(null);
+                          setBlokkSlutt(null);
+                          setVisKalender(false);
+                        }}
+                      />
+                    )}
+                  </View>
+                </>
+              )}
+            </>
+          )}
+        </Felt>
+
         <Felt t={t} label={tekst.leggUt.vilkar} hjelp={tekst.leggUt.vilkarHjelp}>
           <View style={styles.chips}>
             {alleVilkar.map((v) => (
@@ -323,7 +408,7 @@ export default function LeggUtScreen({ redigerId }: { redigerId?: string }) {
               storrelse: storrelse.trim() || null,
               merke: merke.trim() || null,
               notater: notater.trim() || null,
-              vilkar,
+              vilkar: maksDager ? [tekst.leggUt.maksTekst(maksDager), ...vilkar] : vilkar,
               eierNavn: `@${username ?? ''}`,
             }}
           />

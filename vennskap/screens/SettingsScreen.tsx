@@ -1,20 +1,13 @@
 import { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Switch,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Text, TextInput } from '../components/Tekst';
 import { supabase } from '../lib/supabase';
 import { signOut } from '../lib/auth';
 import { useSession } from '../lib/session';
 import { useTheme } from '../lib/theme';
 import { tekst } from '../lib/tekster';
 import { VALID } from './UsernameScreen';
+import { hentUtseende, settUtseende, type Utseende } from '../lib/utseende';
 
 export default function SettingsScreen() {
   const t = useTheme();
@@ -27,6 +20,16 @@ export default function SettingsScreen() {
   const [bio, setBio] = useState('');
   const [busy, setBusy] = useState(false);
   const [melding, setMelding] = useState<string | null>(null);
+  const [utseende, setUtseende] = useState<Utseende>('auto');
+
+  useEffect(() => {
+    hentUtseende().then(setUtseende);
+  }, []);
+
+  function velgUtseende(v: Utseende) {
+    setUtseende(v);
+    settUtseende(v);
+  }
 
   // Hent nåværende navn. Er det ikke lagret, foreslå navnet fra Google.
   useEffect(() => {
@@ -139,6 +142,32 @@ export default function SettingsScreen() {
         <Text style={[styles.teller, { color: t.muted }]}>{bio.length}/300</Text>
       </View>
 
+      <View style={styles.group}>
+        <Text style={[styles.label, { color: t.text }]}>{tekst.innstillinger.utseende}</Text>
+        <View style={[styles.segment, { backgroundColor: t.surface, borderColor: t.border }]}>
+          {(['auto', 'light', 'dark'] as const).map((v) => {
+            const valgt = v === utseende;
+            return (
+              <Pressable
+                key={v}
+                onPress={() => velgUtseende(v)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: valgt }}
+                style={({ pressed }) => [
+                  styles.segmentKnapp,
+                  valgt && { backgroundColor: t.fill },
+                  { transform: [{ scale: pressed ? 0.95 : 1 }] },
+                ]}
+              >
+                <Text style={[styles.segmentTekst, { color: valgt ? t.onFill : t.text }]}>
+                  {tekst.innstillinger.utseendeValg[v]}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
       {melding && <Text style={[styles.melding, { color: t.text }]}>{melding}</Text>}
 
       <Pressable
@@ -191,6 +220,9 @@ const styles = StyleSheet.create({
   input: { flex: 1, fontSize: 16, height: '100%' },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   switchLabel: { flex: 1 },
+  segment: { flexDirection: 'row', borderRadius: 14, borderWidth: 1, padding: 4, gap: 4 },
+  segmentKnapp: { flex: 1, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  segmentTekst: { fontSize: 14, fontWeight: '500' },
   melding: { fontSize: 14, textAlign: 'center' },
   bio: { minHeight: 100, borderRadius: 14, borderWidth: 1, padding: 14, paddingTop: 12, fontSize: 16, textAlignVertical: 'top' },
   teller: { fontSize: 12, textAlign: 'right' },

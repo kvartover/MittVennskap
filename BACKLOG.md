@@ -5,13 +5,19 @@ Ting vi skal gjøre senere.
 ## Funksjoner
 - **Profilbilde.** Man kan legge til eget profilbilde, som lagres privat, så bare venner ser det. Vil man ikke ha bilde, velger man blant et knippe egendesignede symboler i samme stil som appen (lavendel, dansk, leken). Databasen har allerede et felt for profilbilde (`profiles.avatar_path`) og privat bildelagring.
 - **Invitasjonslenke** for å legge til venner.
+- **Favoritter.** Et hjerte på ting man vil låne senere, med en egen liste.
+- **Søk og filter på Hjem.** Fritekstsøk, størrelse, og «ledig mellom to datoer».
+- **Forleng lån.** Låneren kan be om å forlenge et pågående lån, og eieren godkjenner.
+- **«Ledig fra …»** på utlånte ting, så man ser når den blir ledig igjen.
+- **Passform og tilstand** på tingen, f.eks. «Liten i størrelsen» og «Som ny».
+- **Grønn for «Ledig».** Vurder en dempet salviegrønn farge på merket «Ledig», og behold lavendel ellers.
 - **Engelsk.** Legges til i `vennskap/lib/tekster.ts`. Appen velger språk ut fra telefonens innstilling, trolig med `expo-localization`.
-- **Velge mørk eller lys modus.** Brukeren kan velge Lys, Mørk eller Følg telefonen i Innstillinger, og valget huskes. I dag følger appen alltid telefonen.
 - **Vennegrupper** (kanskje). I første versjon ser alle venner alt.
+- **«Gis bort» og kanskje «Til salgs»** (langt fram i tid). Egne seksjoner for ting man gir bort eller selger. «Til salgs» bryter med regelen i README om at det ikke skal være betaling mellom brukere, så den må avklares først.
 - **Abonnement**, for eksempel 5 venner gratis og betaling over det. Ikke i første versjon. Detaljene er ikke avklart.
 
 ## Ikke avklart
-- **Ansvar ved lån.** Forslaget er at eieren setter vilkår per ting, og at låneren bekrefter dem ved forespørsel.
+- **Ansvar ved lån.** Forslaget er at eieren setter vilkår per ting, og at låneren bekrefter dem ved forespørsel. Mulig tekst i vilkårene (fra det gamle prosjektet): avtalen er mellom de to vennene, og appen er ikke ansvarlig for skade, tap eller uenighet.
 
 ## Innlogging og oppsett
 - **Apple-innlogging.** Krever Apple-utviklerkonto (99 USD/år). Venter til vennene skal teste, eller til lansering.

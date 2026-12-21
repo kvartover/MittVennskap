@@ -71,7 +71,7 @@ En privat app der venner låner hverandres ting – gratis. Vi har mye i skapene
 
 ### Skrift
 - Logo: Palanquin Dark.
-- Alt annet: Inter. Overskrifter halvfete (600), ikke fete.
+- Alt annet: Nunito. Overskrifter halvfete (600), ikke fete.
 
 ### Farger (kan endres)
 | | Lys modus | Mørk modus |

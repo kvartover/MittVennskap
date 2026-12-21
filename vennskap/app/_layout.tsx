@@ -3,26 +3,32 @@ import { View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts, PalanquinDark_600SemiBold } from '@expo-google-fonts/palanquin-dark';
+import { Nunito_400Regular, Nunito_500Medium, Nunito_600SemiBold, Nunito_700Bold } from '@expo-google-fonts/nunito';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { useTheme } from '../lib/theme';
 import { SessionContext } from '../lib/session';
+import { brukLagretUtseende } from '../lib/utseende';
+import LoginScreen from '../screens/LoginScreen';
+import UsernameScreen from '../screens/UsernameScreen';
 import { tekst } from '../lib/tekster';
-
-// Når en skjerm ikke lenger er tillatt (f.eks. etter utlogging), gå hit.
-// Startsiden sender deg videre til riktig sted.
-export const unstable_settings = { anchor: 'index' };
 
 export default function RootLayout() {
   const t = useTheme();
-  const [fontsLoaded] = useFonts({ PalanquinDark_600SemiBold });
+  const [fontsLoaded] = useFonts({
+    PalanquinDark_600SemiBold,
+    Nunito_400Regular,
+    Nunito_500Medium,
+    Nunito_600SemiBold,
+    Nunito_700Bold,
+  });
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
   // undefined = ikke hentet ennå, null = ikke valgt
   const [username, setUsername] = useState<string | null | undefined>(undefined);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
+    Promise.all([supabase.auth.getSession(), brukLagretUtseende().catch(() => {})]).then(([{ data }]) => {
       setSession(data.session);
       setReady(true);
     });
@@ -42,7 +48,6 @@ export default function RootLayout() {
     if (userId) loadProfile(userId);
   }, [userId]);
 
-
   if (!fontsLoaded || !ready || (session && username === undefined)) {
     return <View style={{ flex: 1, backgroundColor: t.bg }} />;
   }
@@ -51,43 +56,64 @@ export default function RootLayout() {
     if (userId) await loadProfile(userId);
   };
 
-  return (
-    <SessionContext value={{ session, username: username ?? null, reloadProfile }}>
+  // Ikke logget inn, eller mangler brukernavn: vis skjermen direkte.
+  // Navigasjonen med menyen starter først når begge deler er på plass.
+  let innhold;
+  if (!session) {
+    innhold = <LoginScreen />;
+  } else if (!username) {
+    innhold = <UsernameScreen userId={session.user.id} onDone={reloadProfile} />;
+  } else {
+    innhold = (
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.bg } }}>
         <Stack.Screen name="index" />
-        <Stack.Protected guard={!session} redirectTo="index">
-          <Stack.Screen name="login" />
-        </Stack.Protected>
-        <Stack.Protected guard={!!session && !username} redirectTo="index">
-          <Stack.Screen name="brukernavn" />
-        </Stack.Protected>
-        <Stack.Protected guard={!!session && !!username} redirectTo="index">
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="ting/[id]" />
-          <Stack.Screen
-            name="rediger/[id]"
-            options={{
-              headerShown: true,
-              title: tekst.leggUt.endreTittel,
-              headerBackButtonDisplayMode: 'minimal',
-              headerStyle: { backgroundColor: t.bg },
-              headerTintColor: t.text,
-              headerShadowVisible: false,
-            }}
-          />
-          <Stack.Screen
-            name="innstillinger"
-            options={{
-              headerShown: true,
-              title: tekst.innstillinger.tittel,
-              headerBackButtonDisplayMode: 'minimal',
-              headerStyle: { backgroundColor: t.bg },
-              headerTintColor: t.text,
-              headerShadowVisible: false,
-            }}
-          />
-        </Stack.Protected>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="ting/[id]" />
+        <Stack.Screen name="venn/[id]" />
+        <Stack.Screen name="lane/[id]" options={{ presentation: 'modal' }} />
+        <Stack.Screen
+          name="rediger/[id]"
+          options={{
+            headerShown: true,
+            title: tekst.leggUt.endreTittel,
+            headerBackButtonDisplayMode: 'minimal',
+            headerStyle: { backgroundColor: t.bg },
+            headerTintColor: t.text,
+            headerTitleStyle: { fontFamily: 'Nunito_700Bold' },
+            headerShadowVisible: false,
+          }}
+        />
+        <Stack.Screen
+          name="blokker/[id]"
+          options={{
+            headerShown: true,
+            title: tekst.blokker.tittel,
+            headerBackButtonDisplayMode: 'minimal',
+            headerStyle: { backgroundColor: t.bg },
+            headerTintColor: t.text,
+            headerTitleStyle: { fontFamily: 'Nunito_700Bold' },
+            headerShadowVisible: false,
+          }}
+        />
+        <Stack.Screen
+          name="innstillinger"
+          options={{
+            headerShown: true,
+            title: tekst.innstillinger.tittel,
+            headerBackButtonDisplayMode: 'minimal',
+            headerStyle: { backgroundColor: t.bg },
+            headerTintColor: t.text,
+            headerTitleStyle: { fontFamily: 'Nunito_700Bold' },
+            headerShadowVisible: false,
+          }}
+        />
       </Stack>
+    );
+  }
+
+  return (
+    <SessionContext value={{ session, username: username ?? null, reloadProfile }}>
+      {innhold}
       <StatusBar style="auto" />
     </SessionContext>
   );
