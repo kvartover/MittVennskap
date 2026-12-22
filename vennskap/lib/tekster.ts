@@ -19,7 +19,7 @@ export const tekst = {
     knapp: 'Det er meg!',
   },
   hjem: {
-    tittelStart: 'I mine ',
+    tittelStart: 'i mine ',
     tittelLogo: 'vennskap',
     antall: (n: number) => (n === 0 ? 'Ingenting her ennå.' : n === 1 ? '1 ting å låne. Noe for deg?' : `${n} ting å låne. Noe for deg?`),
     alle: 'Alle',
@@ -28,7 +28,7 @@ export const tekst = {
     tomKategori: 'Ingen ting i denne kategorien ennå.',
   },
   lan: {
-    tittel: 'Lån',
+    tittel: 'lån',
     vilLane: 'Ooh, kan jeg låne?',
     ledig: 'Ledig',
     utlantTil: (dato: string) => `Utlånt til ${dato}`,
@@ -97,7 +97,7 @@ export const tekst = {
     ikkeTilgang: 'Du kan bare se profilen til vennene dine.',
   },
   profil: {
-    tittel: 'Min profil',
+    tittel: 'min profil',
     privat: 'Bare vennene dine ser profilen din',
     ting: 'ting i skapet',
     venner: 'venner',
@@ -109,7 +109,7 @@ export const tekst = {
     innstillinger: 'Innstillinger',
   },
   venner: {
-    tittel: 'Venner',
+    tittel: 'venner',
     sok: 'Søk etter brukernavn',
     ikkeFunnet: 'Fant ingen med det brukernavnet.',
     leggTil: 'Legg til',
@@ -130,7 +130,7 @@ export const tekst = {
     avbryt: 'Avbryt',
   },
   leggUt: {
-    tittel: 'Legg ut noe fint',
+    tittel: 'legg ut noe fint',
     leggTilBilder: 'Ta eller velg bilder',
     taBilde: 'Ta bilde',
     velgBilder: 'Velg fra bilder',
