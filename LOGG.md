@@ -2,6 +2,40 @@
 
 Nyeste oppføring øverst.
 
+## 2026-12-22
+- **Gjort:**
+  - **Slett konto (GDPR)** (`007_slett_konto.sql`, kjørt). Knappen ligger nederst i Innstillinger og har en «Er du sikker?»-bekreftelse.
+    - Sletter bilder, profil, venner, ting og lån.
+    - Stoppes hvis brukeren har et pågående lån.
+    - Testet: brukeren er borte fra Users, og ingen bilder ligger igjen.
+  - **Meld levert tilbake** (`008_meld_levert.sql`, kjørt). Låneren trykker «Jeg har levert den tilbake», og eieren trykker «Bekreft levert». Lånet regnes som pågående til eieren har bekreftet. Testet og virker.
+  - **Varselprikker** på fanene «venner» (venneforespørsler) og «lån» (låneforespørsler og «sier den er levert»). «lån» åpner «Låner ut» når noe venter der.
+  - **Forsiden:**
+    - Sortering: Nyeste, Ledig først og Etter venn.
+    - Fanen heter «vennskap» og har en «v» i logo-fonten som ikon.
+    - Står det ingenting der, vises «skapet er tomt» midt på skjermen.
+  - **Design:**
+    - Alle fanenavn og hovedoverskrifter har liten forbokstav.
+    - Overskriftene «venner», «lån», «legg ut noe fint» og «min profil» bruker logo-fonten i lavendel.
+    - Lån- og profil-ikonene er gjort litt mindre.
+  - **Legg ut:**
+    - «Hva er det?» er obligatorisk og vises med stjerne og markering hvis det mangler.
+    - Klær og sko har faste størrelser med mulighet for flervalg og egendefinert størrelse.
+    - «Se hvordan det blir» ligger nederst i skjemaet.
+  - **Ting:** Egne utlånte ting viser «Utlånt til X · tilbake dato», og utlånte ting er tonet ned.
+  - `npm start` starter nå med tunnel.
+  - **Backlog:**
+    - Nye punkter: «Nærmest»-sortering (personvern), «Skjul en venns ting fra feeden» og push-varsler (personvern).
+    - Invitasjonslenke er slått sammen med «ikke søkbar profil».
+    - Slette konto er fjernet fordi den er ferdig.
+- **Status:**
+  - Alt er pushet.
+  - Ikke testet på mobilen: maks lånetid på en ting som er redigert etter endringen, obligatorisk felt, flervalg av størrelser og lys/mørk-valget.
+- **Neste:** Velg mellom invitasjonslenke og «ikke søkbar» (personvern), testversjon for Android, eller «Ledig fra …».
+- **Åpne spørsmål:**
+  - Skal oppstartspåminnelsen også si «skann den nye QR-koden, ikke åpne fra ‹nylig brukt›»?
+  - Skal gamle ting med vilkåret «Maks to uker» få maks lånetid 14 dager automatisk (SQL)?
+
 ## 2026-12-21
 - **Gjort:**
   - **Innlogging:** Login og brukernavn vises nå direkte fra rotoppsettet, og svart skjerm ved utlogging er fikset. Google spør alltid hvilken konto du vil bruke.

@@ -30,7 +30,6 @@ Ting vi skal gjøre senere.
 - **Gammelt Supabase-prosjekt** med «vennskap-rester». Sjekk det og slett det.
 
 ## Før lansering
-- **Slette konto (GDPR).** Brukeren skal kunne slette kontoen og alle data, også bilder. Knappen legges i Innstillinger.
 - Skriv en personvernerklæring som forklarer hva vi lagrer, hvorfor, hvor (EU) og hvordan man sletter kontoen. Den må være ferdig før Google-appen publiseres.
 - Fjern `exp://**` fra Redirect URLs i Supabase. Den brukes bare til testing i Expo Go.
 - Google: publiser appen i Google Auth Platform. I dag har den bare testbrukere.
