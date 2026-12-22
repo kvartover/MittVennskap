@@ -4,7 +4,7 @@ Ting vi skal gjøre senere.
 
 ## Funksjoner
 - **Profilbilde.** Man kan legge til eget profilbilde, som lagres privat, så bare venner ser det. Vil man ikke ha bilde, velger man blant et knippe egendesignede symboler i samme stil som appen (lavendel, dansk, leken). Databasen har allerede et felt for profilbilde (`profiles.avatar_path`) og privat bildelagring.
-- **Invitasjonslenke** for å legge til venner.
+- **Invitasjonslenke og «ikke søkbar» profil.** En lenke man kan dele for å legge til venner. ⚠️ Personvern: brukeren kan også velge at profilen ikke skal kunne finnes i søk (bryter i Innstillinger). Da blir man bare venn via lenken. Lenken bør kunne fornyes, eller slutte å virke etter en tid, så den ikke kan misbrukes hvis den spres.
 - **Favoritter.** Et hjerte på ting man vil låne senere, med en egen liste.
 - **Søk og filter på Hjem.** Fritekstsøk, størrelse, og «ledig mellom to datoer».
 - **Forleng lån.** Låneren kan be om å forlenge et pågående lån, og eieren godkjenner.

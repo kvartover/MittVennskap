@@ -21,7 +21,7 @@ export const tekst = {
   hjem: {
     tittelStart: 'i mine ',
     tittelLogo: 'vennskap',
-    antall: (n: number) => (n === 0 ? 'Ingenting her ennå.' : n === 1 ? '1 ting å låne. Noe for deg?' : `${n} ting å låne. Noe for deg?`),
+    antall: (n: number) => (n === 0 ? 'skapet er tomt' : n === 1 ? '1 ting å låne. Noe for deg?' : `${n} ting å låne. Noe for deg?`),
     alle: 'Alle',
     sorter: 'Sorter',
     sortering: { nyeste: 'Nyeste', ledig: 'Ledig først', venn: 'Etter venn' },
