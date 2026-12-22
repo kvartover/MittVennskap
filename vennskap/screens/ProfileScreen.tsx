@@ -128,7 +128,7 @@ export default function ProfileScreen() {
           {fane === 'skap' ? tekst.profil.tomtSkap : tekst.profil.ingenUtlant}
         </Text>
       ) : (
-        <TingRutenett ting={visning} lenker={lenker} />
+        <TingRutenett ting={visning} lenker={lenker} utlant={fane === 'skap' ? new Set(utlant.map((x) => x.id)) : undefined} />
       )}
     </ScrollView>
   );

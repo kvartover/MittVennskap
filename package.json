@@ -1,6 +1,6 @@
 {
   "private": true,
   "scripts": {
-    "start": "cd vennskap && npx expo start"
+    "start": "cd vennskap && npx expo start --tunnel"
   }
 }

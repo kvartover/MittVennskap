@@ -23,6 +23,7 @@ export default function TingScreen() {
   const [finnes, setFinnes] = useState(true);
   const [busy, setBusy] = useState(false);
   const [utlantTil, setUtlantTil] = useState<string | null>(null);
+  const [lanerNavn, setLanerNavn] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -45,6 +46,24 @@ export default function TingScreen() {
           supabase.rpc('items_lent_now', { p_items: [id] }),
         ]);
         setUtlantTil(ute?.[0]?.end_date ?? null);
+        // Egen ting som er lånt ut: vis hvem som har den (bare eieren ser dette).
+        setLanerNavn(null);
+        if (minTing && ute?.[0]) {
+          const { data: lan } = await supabase
+            .from('loans')
+            .select('borrower_id')
+            .eq('item_id', id)
+            .eq('status', 'active')
+            .maybeSingle();
+          if (lan) {
+            const { data: p } = await supabase
+              .from('profiles')
+              .select('username, display_name')
+              .eq('id', lan.borrower_id)
+              .maybeSingle();
+            setLanerNavn(p?.display_name?.split(' ')[0] ?? (p ? `@${p.username}` : null));
+          }
+        }
         setEgen(minTing);
         setStier(data.image_paths);
         setTing({
@@ -113,7 +132,9 @@ export default function TingScreen() {
         status={
           utlantTil
             ? {
-                tekst: tekst.lan.utlantTil(fraDato(utlantTil).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short' })),
+                tekst: lanerNavn
+                  ? tekst.lan.utlantAvDeg(lanerNavn, fraDato(utlantTil).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short' }))
+                  : tekst.lan.utlantTil(fraDato(utlantTil).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short' })),
                 ledig: false,
               }
             : { tekst: tekst.lan.ledig, ledig: true }

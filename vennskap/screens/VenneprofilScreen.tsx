@@ -21,6 +21,7 @@ export default function VenneprofilScreen() {
   const [profil, setProfil] = useState<Profil | null | undefined>(undefined);
   const [ting, setTing] = useState<Ting[]>([]);
   const [lenker, setLenker] = useState<Record<string, string>>({});
+  const [utlant, setUtlant] = useState<Set<string>>(new Set());
 
   useFocusEffect(
     useCallback(() => {
@@ -36,7 +37,12 @@ export default function VenneprofilScreen() {
         ]);
         setProfil(p.data ?? null);
         setTing(x.data ?? []);
-        setLenker(await bildeLenker((x.data ?? []).flatMap((i) => i.image_paths)));
+        const [l, { data: ute }] = await Promise.all([
+          bildeLenker((x.data ?? []).flatMap((i) => i.image_paths)),
+          supabase.rpc('items_lent_now', { p_items: (x.data ?? []).map((i) => i.id) }),
+        ]);
+        setLenker(l);
+        setUtlant(new Set((ute ?? []).map((u: { item_id: string }) => u.item_id)));
       })();
     }, [id]),
   );
@@ -91,7 +97,7 @@ export default function VenneprofilScreen() {
       {ting.length === 0 ? (
         <Text style={[styles.tom, { color: t.muted }]}>{tekst.venneprofil.tomtSkap}</Text>
       ) : (
-        <TingRutenett ting={ting} lenker={lenker} />
+        <TingRutenett ting={ting} lenker={lenker} utlant={utlant} />
       )}
     </ScrollView>
   );

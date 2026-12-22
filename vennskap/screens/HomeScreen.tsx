@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../components/Tekst';
 import { router, useFocusEffect } from 'expo-router';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/session';
@@ -13,6 +14,9 @@ import { fraDato } from '../lib/datoer';
 
 const KATEGORIER = ['klaer', 'sko', 'accessories', 'annet'] as const;
 type Kategori = (typeof KATEGORIER)[number];
+
+const SORTERINGER = ['nyeste', 'ledig', 'venn'] as const;
+type Sortering = (typeof SORTERINGER)[number];
 
 type FeedTing = {
   id: string;
@@ -36,6 +40,7 @@ export default function HomeScreen() {
   const [lenker, setLenker] = useState<Record<string, string>>({});
   const [utlant, setUtlant] = useState<Record<string, string>>({});
   const [filter, setFilter] = useState<Kategori | null>(null);
+  const [sortering, setSortering] = useState<Sortering>('nyeste');
   const [laster, setLaster] = useState(false);
 
   const hent = useCallback(async () => {
@@ -79,7 +84,26 @@ export default function HomeScreen() {
     setLaster(false);
   }
 
-  const synlige = filter ? ting.filter((x) => x.category === filter) : ting;
+  const filtrert = filter ? ting.filter((x) => x.category === filter) : ting;
+  // Listen kommer nyeste først. Sorteringene under bevarer det innenfor hver gruppe.
+  const synlige =
+    sortering === 'ledig'
+      ? [
+          ...filtrert.filter((x) => !utlant[x.id]),
+          ...filtrert.filter((x) => utlant[x.id]).sort((a, b) => utlant[a.id].localeCompare(utlant[b.id])),
+        ]
+      : sortering === 'venn'
+        ? [...filtrert].sort((a, b) => (navn[a.owner_id] ?? '').localeCompare(navn[b.owner_id] ?? '', 'nb'))
+        : filtrert;
+
+  function velgSortering() {
+    Alert.alert(
+      tekst.hjem.sorter,
+      undefined,
+      SORTERINGER.map((s) => ({ text: tekst.hjem.sortering[s], onPress: () => setSortering(s) })),
+      { cancelable: true },
+    );
+  }
   const chips: { key: Kategori | null; label: string }[] = [
     { key: null, label: tekst.hjem.alle },
     ...KATEGORIER.map((k) => ({ key: k, label: tekst.leggUt.kategorier[k] })),
@@ -98,7 +122,21 @@ export default function HomeScreen() {
           {tekst.hjem.tittelStart}
           <Text style={[styles.titleLogo, { color: t.accent }]}>{tekst.hjem.tittelLogo}</Text>
         </Text>
-        <Text style={[styles.sub, { color: t.muted }]}>{tekst.hjem.antall(ting.length)}</Text>
+        <View style={styles.subRad}>
+          <Text style={[styles.sub, styles.flex, { color: t.muted }]}>{tekst.hjem.antall(ting.length)}</Text>
+          {ting.length > 1 && (
+            <Pressable
+              onPress={velgSortering}
+              accessibilityRole="button"
+              accessibilityLabel={`${tekst.hjem.sorter}: ${tekst.hjem.sortering[sortering]}`}
+              hitSlop={8}
+              style={({ pressed }) => [styles.sorter, { transform: [{ scale: pressed ? 0.95 : 1 }] }]}
+            >
+              <Ionicons name="swap-vertical" size={15} color={t.accent} />
+              <Text style={[styles.sorterTekst, { color: t.accent }]}>{tekst.hjem.sortering[sortering]}</Text>
+            </Pressable>
+          )}
+        </View>
       </View>
 
       {ting.length > 0 && (
@@ -135,7 +173,7 @@ export default function HomeScreen() {
             <Pressable key={x.id} onPress={() => router.push(`/ting/${x.id}`)} style={styles.kort}>
               <BildeKarusell
                 uris={x.image_paths.map((s) => lenker[s]).filter(Boolean)}
-                style={[styles.bilde, { backgroundColor: t.accentSoft }]}
+                style={[styles.bilde, { backgroundColor: t.accentSoft }, !!utlant[x.id] && { opacity: 0.5 }]}
                 onPress={() => router.push(`/ting/${x.id}`)}
               />
               <Text
@@ -170,7 +208,11 @@ const styles = StyleSheet.create({
   logo: { fontFamily: logoFont, fontSize: 26, lineHeight: 34 },
   title: { fontSize: 28, fontWeight: '600', lineHeight: 40, letterSpacing: -0.5 },
   titleLogo: { fontFamily: logoFont, fontWeight: 'normal', letterSpacing: 0 },
-  sub: { fontSize: 15, marginTop: 4 },
+  sub: { fontSize: 15 },
+  subRad: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 4 },
+  flex: { flex: 1 },
+  sorter: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  sorterTekst: { fontSize: 14, fontWeight: '600' },
   chipRow: { marginHorizontal: -20 },
   chips: { gap: 8, paddingHorizontal: 20 },
   chip: { height: 36, paddingHorizontal: 16, borderRadius: 18, borderWidth: 1, justifyContent: 'center' },

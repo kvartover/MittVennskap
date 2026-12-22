@@ -11,6 +11,7 @@ const light = {
   accentSoft: '#ECE7F4',
   fill: '#D6CDE6',
   onFill: '#2E2840',
+  feil: '#B4635E',
 };
 
 const dark: typeof light = {
@@ -23,6 +24,7 @@ const dark: typeof light = {
   accentSoft: '#2A2536',
   fill: '#B8ABD6',
   onFill: '#1C1729',
+  feil: '#E39A93',
 };
 
 export type Theme = typeof light;

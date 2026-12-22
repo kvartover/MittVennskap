@@ -2,14 +2,26 @@ import { StyleSheet, View, type ColorValue } from 'react-native';
 import { Text } from '../../components/Tekst';
 import { Tabs } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useTheme } from '../../lib/theme';
+import { logoFont, useTheme } from '../../lib/theme';
 import { tekst } from '../../lib/tekster';
+
+// vennskap-ikonet: en «v» i logo-fonten.
+function vIkon({ color, size }: { color: ColorValue; size: number }) {
+  return (
+    <View style={[styles.vBoks, { width: size, height: size }]}>
+      <Text style={[styles.vBokstav, { color, fontSize: size * 1.1, lineHeight: size * 1.2, transform: [{ translateY: size * 0.15 }] }]}>v</Text>
+    </View>
+  );
+}
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
-function icon(name: IconName) {
+// skala: noen Ionicons-symboler fyller mer av ruten enn andre, så de krympes litt for å se like store ut.
+function icon(name: IconName, skala = 1) {
   return ({ color, size }: { color: ColorValue; size: number }) => (
-    <Ionicons name={name} color={color as string} size={size} />
+    <View style={[styles.vBoks, { width: size, height: size }]}>
+      <Ionicons name={name} color={color as string} size={Math.round(size * skala)} />
+    </View>
   );
 }
 
@@ -36,7 +48,7 @@ export default function TabsLayout() {
         tabBarLabel: label,
       }}
     >
-      <Tabs.Screen name="hjem" options={{ title: tekst.faner.hjem, tabBarIcon: icon('home-outline') }} />
+      <Tabs.Screen name="hjem" options={{ title: tekst.faner.hjem, tabBarIcon: vIkon }} />
       <Tabs.Screen name="venner" options={{ title: tekst.faner.venner, tabBarIcon: icon('people-outline') }} />
       <Tabs.Screen
         name="legg-ut"
@@ -51,13 +63,15 @@ export default function TabsLayout() {
           ),
         }}
       />
-      <Tabs.Screen name="lan" options={{ title: tekst.faner.lan, tabBarIcon: icon('swap-horizontal-outline') }} />
-      <Tabs.Screen name="profil" options={{ title: tekst.faner.profil, tabBarIcon: icon('person-outline') }} />
+      <Tabs.Screen name="lan" options={{ title: tekst.faner.lan, tabBarIcon: icon('swap-horizontal-outline', 0.85) }} />
+      <Tabs.Screen name="profil" options={{ title: tekst.faner.profil, tabBarIcon: icon('person-outline', 0.85) }} />
     </Tabs>
   );
 }
 
 const styles = StyleSheet.create({
+  vBoks: { alignItems: 'center', justifyContent: 'center' },
+  vBokstav: { fontFamily: logoFont, includeFontPadding: false, textAlign: 'center' },
   label: { alignItems: 'center' },
   labelTekst: { fontSize: 10, fontWeight: '500' },
   strek: { width: 16, height: 2, borderRadius: 1, marginTop: 3 },

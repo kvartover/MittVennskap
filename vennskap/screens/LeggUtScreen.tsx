@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { Text, TextInput } from '../components/Tekst';
 import { router } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
@@ -31,7 +31,10 @@ export default function LeggUtScreen({ redigerId }: { redigerId?: string }) {
   const [forhand, setForhand] = useState(false);
   const [tittel, setTittel] = useState('');
   const [kategori, setKategori] = useState<Kategori>('klaer');
-  const [storrelse, setStorrelse] = useState('');
+  // Størrelser: faste valg (flere kan velges) og/eller egen tekst.
+  const [storrelser, setStorrelser] = useState<string[]>([]);
+  const [egenStorrelse, setEgenStorrelse] = useState('');
+  const [visEgenStorrelse, setVisEgenStorrelse] = useState(false);
   const [merke, setMerke] = useState('');
   const [notater, setNotater] = useState('');
   const [vilkar, setVilkar] = useState<string[]>([]);
@@ -45,6 +48,8 @@ export default function LeggUtScreen({ redigerId }: { redigerId?: string }) {
   const [nyttVilkar, setNyttVilkar] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [feil, setFeil] = useState<string | null>(null);
+  const [manglerTittel, setManglerTittel] = useState(false);
+  const scrollRef = useRef<ScrollViewInstance>(null);
 
   // Ved redigering: hent tingen og fyll inn feltene.
   useEffect(() => {
@@ -57,7 +62,13 @@ export default function LeggUtScreen({ redigerId }: { redigerId?: string }) {
       setOpprinnelige(data.image_paths);
       setTittel(data.title);
       setKategori(data.category);
-      setStorrelse(data.size ?? '');
+      // Del opp lagret størrelse i faste valg og egen tekst.
+      const deler = (data.size ?? '').split('/').map((d: string) => d.trim()).filter(Boolean);
+      const faste = tekst.leggUt.storrelser[data.category] ?? [];
+      setStorrelser(deler.filter((d: string) => faste.includes(d)));
+      const egen = deler.filter((d: string) => !faste.includes(d)).join('/');
+      setEgenStorrelse(egen);
+      setVisEgenStorrelse(!!egen);
       setMerke(data.brand ?? '');
       setNotater(data.notes ?? '');
       setVilkar(data.terms);
@@ -71,7 +82,9 @@ export default function LeggUtScreen({ redigerId }: { redigerId?: string }) {
     setOpprinnelige([]);
     setTittel('');
     setKategori('klaer');
-    setStorrelse('');
+    setStorrelser([]);
+    setEgenStorrelse('');
+    setVisEgenStorrelse(false);
     setMerke('');
     setNotater('');
     setVilkar([]);
@@ -125,10 +138,27 @@ export default function LeggUtScreen({ redigerId }: { redigerId?: string }) {
     setNyttVilkar(null);
   }
 
+  const faste = tekst.leggUt.storrelser[kategori] ?? [];
+  // Lagres som én tekst, f.eks. «S/M» eller «38/39». Faste valg i fast rekkefølge.
+  const storrelse = [...faste.filter((s) => storrelser.includes(s)), egenStorrelse.trim()]
+    .filter(Boolean)
+    .join('/')
+    .slice(0, 30);
+
+  function veksleStorrelse(s: string) {
+    setStorrelser(storrelser.includes(s) ? storrelser.filter((x) => x !== s) : [...storrelser, s]);
+  }
+
   // Sjekk feltene og vis forhåndsvisning før publisering.
   function forhandsvis() {
-    if (bilder.length === 0) return setFeil(tekst.leggUt.manglerBilde);
-    if (!tittel.trim()) return setFeil(tekst.leggUt.manglerTittel);
+    const utenTittel = !tittel.trim();
+    setManglerTittel(utenTittel);
+    if (bilder.length === 0 || utenTittel) {
+      setFeil(bilder.length === 0 ? tekst.leggUt.manglerBilde : tekst.leggUt.manglerTittel);
+      // Feltene ligger øverst, så vis dem.
+      scrollRef.current?.scrollTo({ y: 0, animated: true });
+      return;
+    }
     setFeil(null);
     setForhand(true);
   }
@@ -151,7 +181,7 @@ export default function LeggUtScreen({ redigerId }: { redigerId?: string }) {
       const felt = {
         title: tittel.trim().slice(0, 80),
         category: kategori,
-        size: storrelse.trim() || null,
+        size: storrelse || null,
         brand: merke.trim() || null,
         notes: notater.trim() || null,
         terms: vilkar,
@@ -198,6 +228,7 @@ export default function LeggUtScreen({ redigerId }: { redigerId?: string }) {
       style={[styles.flex, { backgroundColor: t.bg }]}
     >
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={[styles.container, { paddingTop: redigerId ? 16 : insets.top + 16 }]}
         keyboardShouldPersistTaps="handled"
       >
@@ -235,30 +266,60 @@ export default function LeggUtScreen({ redigerId }: { redigerId?: string }) {
           ))}
         </View>
 
-        <Felt t={t} label={tekst.leggUt.hva}>
-          <Input t={t} value={tittel} onChangeText={setTittel} placeholder={tekst.leggUt.hvaPlassholder} maxLength={80} />
+        <Felt t={t} label={tekst.leggUt.hva} obligatorisk>
+          <Input
+            t={t}
+            value={tittel}
+            onChangeText={(v) => {
+              setTittel(v);
+              if (v.trim()) setManglerTittel(false);
+            }}
+            placeholder={tekst.leggUt.hvaPlassholder}
+            maxLength={80}
+            mangler={manglerTittel}
+          />
+          {manglerTittel && <Text style={[styles.mangler, { color: t.feil }]}>{tekst.leggUt.manglerTittel}</Text>}
         </Felt>
 
         <Felt t={t} label={tekst.leggUt.kategori}>
           <View style={styles.chips}>
             {KATEGORIER.map((k) => (
-              <Chip key={k} t={t} label={tekst.leggUt.kategorier[k]} valgt={k === kategori} onPress={() => setKategori(k)} />
+              <Chip key={k} t={t} label={tekst.leggUt.kategorier[k]} valgt={k === kategori} onPress={() => {
+                  // Faste størrelser gjelder bare én kategori.
+                  if (k !== kategori) setStorrelser([]);
+                  setKategori(k);
+                }} />
             ))}
           </View>
         </Felt>
 
-        <View style={styles.row}>
-          <View style={styles.flex}>
-            <Felt t={t} label={tekst.leggUt.storrelse}>
-              <Input t={t} value={storrelse} onChangeText={setStorrelse} placeholder={tekst.leggUt.valgfritt} maxLength={30} />
-            </Felt>
+        <Felt t={t} label={tekst.leggUt.storrelse} hjelp={faste.length > 0 ? tekst.leggUt.storrelseHjelp : undefined}>
+          <View style={styles.chips}>
+            {faste.map((s) => (
+              <Chip key={s} t={t} label={s} valgt={storrelser.includes(s)} onPress={() => veksleStorrelse(s)} />
+            ))}
+            {visEgenStorrelse ? (
+              <TextInput
+                value={egenStorrelse}
+                onChangeText={setEgenStorrelse}
+                onBlur={() => !egenStorrelse.trim() && setVisEgenStorrelse(false)}
+                autoFocus={!egenStorrelse}
+                maxLength={30}
+                placeholder={tekst.leggUt.egendefinertPlassholder}
+                placeholderTextColor={t.muted}
+                accessibilityLabel={tekst.leggUt.egendefinertPlassholder}
+                returnKeyType="done"
+                style={[styles.chip, styles.chipInput, { borderColor: t.accent, color: t.text }]}
+              />
+            ) : (
+              <Chip t={t} label={tekst.leggUt.egendefinert} stiplet onPress={() => setVisEgenStorrelse(true)} />
+            )}
           </View>
-          <View style={styles.flex}>
-            <Felt t={t} label={tekst.leggUt.merke}>
-              <Input t={t} value={merke} onChangeText={setMerke} placeholder={tekst.leggUt.valgfritt} maxLength={60} />
-            </Felt>
-          </View>
-        </View>
+        </Felt>
+
+        <Felt t={t} label={tekst.leggUt.merke}>
+          <Input t={t} value={merke} onChangeText={setMerke} placeholder={tekst.leggUt.valgfritt} maxLength={60} />
+        </Felt>
 
         <Felt t={t} label={tekst.leggUt.bemerkninger}>
           <Input
@@ -372,9 +433,7 @@ export default function LeggUtScreen({ redigerId }: { redigerId?: string }) {
         </Felt>
 
         {feil && <Text style={[styles.feil, { color: t.text }]}>{feil}</Text>}
-      </ScrollView>
 
-      <View style={[styles.footer, { borderTopColor: t.border, backgroundColor: t.bg }]}>
         <Pressable
           onPress={forhandsvis}
           disabled={busy}
@@ -393,7 +452,8 @@ export default function LeggUtScreen({ redigerId }: { redigerId?: string }) {
             <Text style={[styles.buttonText, { color: t.onFill }]}>{tekst.leggUt.forhandsvis}</Text>
           )}
         </Pressable>
-      </View>
+      </ScrollView>
+
 
       <Modal visible={forhand} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setForhand(false)}>
         <View style={[styles.flex, { backgroundColor: t.bg }]}>
@@ -405,7 +465,7 @@ export default function LeggUtScreen({ redigerId }: { redigerId?: string }) {
               bilder: bilder.map((b) => b.uri),
               tittel: tittel.trim(),
               kategori,
-              storrelse: storrelse.trim() || null,
+              storrelse: storrelse || null,
               merke: merke.trim() || null,
               notater: notater.trim() || null,
               vilkar: maksDager ? [tekst.leggUt.maksTekst(maksDager), ...vilkar] : vilkar,
@@ -450,10 +510,29 @@ export default function LeggUtScreen({ redigerId }: { redigerId?: string }) {
   );
 }
 
-function Felt({ t, label, hjelp, children }: { t: Theme; label: string; hjelp?: string; children: React.ReactNode }) {
+function Felt({
+  t,
+  label,
+  hjelp,
+  obligatorisk,
+  children,
+}: {
+  t: Theme;
+  label: string;
+  hjelp?: string;
+  obligatorisk?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <View>
-      <Text style={[styles.label, { color: t.text }]}>{label}</Text>
+      <Text style={[styles.label, { color: t.text }]}>
+        {label}
+        {obligatorisk && (
+          <Text accessibilityLabel={tekst.leggUt.obligatorisk} style={{ color: t.accent }}>
+            {' *'}
+          </Text>
+        )}
+      </Text>
       {hjelp && <Text style={[styles.hjelp, { color: t.muted }]}>{hjelp}</Text>}
       {children}
     </View>
@@ -463,8 +542,9 @@ function Felt({ t, label, hjelp, children }: { t: Theme; label: string; hjelp?: 
 function Input({
   t,
   multiline,
+  mangler,
   ...props
-}: { t: Theme; multiline?: boolean } & React.ComponentProps<typeof TextInput>) {
+}: { t: Theme; multiline?: boolean; mangler?: boolean } & React.ComponentProps<typeof TextInput>) {
   return (
     <TextInput
       {...props}
@@ -475,6 +555,7 @@ function Input({
         styles.input,
         multiline && styles.multiline,
         { backgroundColor: t.surface, borderColor: t.border, color: t.text },
+        mangler && { borderColor: t.feil, borderWidth: 2 },
       ]}
     />
   );
@@ -534,6 +615,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   label: { fontSize: 15, fontWeight: '600', marginBottom: 8 },
+  mangler: { fontSize: 13, marginTop: 6 },
   hjelp: { fontSize: 13, marginTop: -4, marginBottom: 10 },
   input: { height: 50, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, fontSize: 15 },
   multiline: { height: 96, paddingTop: 12, textAlignVertical: 'top' },
