@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { Text, TextInput } from '../components/Tekst';
 import { supabase } from '../lib/supabase';
-import { signOut } from '../lib/auth';
+import { signOut, slettKonto } from '../lib/auth';
 import { useSession } from '../lib/session';
 import { useTheme } from '../lib/theme';
 import { tekst } from '../lib/tekster';
@@ -74,6 +74,27 @@ export default function SettingsScreen() {
     }
     setMelding(tekst.innstillinger.lagret);
     await reloadProfile();
+  }
+
+  const [sletter, setSletter] = useState(false);
+
+  function spørOmSletting() {
+    Alert.alert(tekst.innstillinger.slettSporsmal, tekst.innstillinger.slettBekreft, [
+      { text: tekst.innstillinger.avbryt, style: 'cancel' },
+      { text: tekst.innstillinger.slettJa, style: 'destructive', onPress: slett },
+    ]);
+  }
+
+  async function slett() {
+    if (!userId) return;
+    setSletter(true);
+    try {
+      const svar = await slettKonto(userId);
+      if (svar === 'aktive-lan') Alert.alert(tekst.innstillinger.aktiveLan);
+    } catch {
+      Alert.alert(tekst.felles.noeGikkGalt);
+    }
+    setSletter(false);
   }
 
   return (
@@ -199,6 +220,23 @@ export default function SettingsScreen() {
       >
         <Text style={[styles.buttonText, { color: t.text }]}>{tekst.innstillinger.loggUt}</Text>
       </Pressable>
+
+      <View style={styles.slettGruppe}>
+        <Pressable
+          onPress={spørOmSletting}
+          disabled={sletter}
+          accessibilityRole="button"
+          hitSlop={8}
+          style={({ pressed }) => [styles.slettKnapp, { transform: [{ scale: pressed ? 0.96 : 1 }] }]}
+        >
+          {sletter ? (
+            <ActivityIndicator color={t.feil} />
+          ) : (
+            <Text style={[styles.slettTekst, { color: t.feil }]}>{tekst.innstillinger.slettKonto}</Text>
+          )}
+        </Pressable>
+        <Text style={[styles.help, styles.midt, { color: t.muted }]}>{tekst.innstillinger.slettHjelp}</Text>
+      </View>
     </ScrollView>
   );
 }
@@ -228,5 +266,9 @@ const styles = StyleSheet.create({
   teller: { fontSize: 12, textAlign: 'right' },
   button: { height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
   outline: { borderWidth: 1 },
+  slettGruppe: { gap: 6, marginTop: 8, alignItems: 'center' },
+  slettKnapp: { paddingVertical: 8, paddingHorizontal: 16 },
+  slettTekst: { fontSize: 15, fontWeight: '600' },
+  midt: { textAlign: 'center' },
   buttonText: { fontSize: 16, fontWeight: '600' },
 });

@@ -112,7 +112,7 @@ export default function HomeScreen() {
   return (
     <ScrollView
       style={{ backgroundColor: t.bg }}
-      contentContainerStyle={[styles.container, { paddingTop: insets.top + 12 }]}
+      contentContainerStyle={[styles.container, { paddingTop: insets.top + 12 }, ting.length === 0 && styles.fyll]}
       refreshControl={<RefreshControl refreshing={laster} onRefresh={oppdater} tintColor={t.muted} />}
     >
       <Text style={[styles.logo, { color: t.accent }]}>vennskap</Text>
@@ -122,21 +122,23 @@ export default function HomeScreen() {
           {tekst.hjem.tittelStart}
           <Text style={[styles.titleLogo, { color: t.accent }]}>{tekst.hjem.tittelLogo}</Text>
         </Text>
-        <View style={styles.subRad}>
-          <Text style={[styles.sub, styles.flex, { color: t.muted }]}>{tekst.hjem.antall(ting.length)}</Text>
-          {ting.length > 1 && (
-            <Pressable
-              onPress={velgSortering}
-              accessibilityRole="button"
-              accessibilityLabel={`${tekst.hjem.sorter}: ${tekst.hjem.sortering[sortering]}`}
-              hitSlop={8}
-              style={({ pressed }) => [styles.sorter, { transform: [{ scale: pressed ? 0.95 : 1 }] }]}
-            >
-              <Ionicons name="swap-vertical" size={15} color={t.accent} />
-              <Text style={[styles.sorterTekst, { color: t.accent }]}>{tekst.hjem.sortering[sortering]}</Text>
-            </Pressable>
-          )}
-        </View>
+        {ting.length > 0 && (
+          <View style={styles.subRad}>
+            <Text style={[styles.sub, styles.flex, { color: t.muted }]}>{tekst.hjem.antall(ting.length)}</Text>
+            {ting.length > 1 && (
+              <Pressable
+                onPress={velgSortering}
+                accessibilityRole="button"
+                accessibilityLabel={`${tekst.hjem.sorter}: ${tekst.hjem.sortering[sortering]}`}
+                hitSlop={8}
+                style={({ pressed }) => [styles.sorter, { transform: [{ scale: pressed ? 0.95 : 1 }] }]}
+              >
+                <Ionicons name="swap-vertical" size={15} color={t.accent} />
+                <Text style={[styles.sorterTekst, { color: t.accent }]}>{tekst.hjem.sortering[sortering]}</Text>
+              </Pressable>
+            )}
+          </View>
+        )}
       </View>
 
       {ting.length > 0 && (
@@ -166,7 +168,14 @@ export default function HomeScreen() {
       )}
 
       {synlige.length === 0 ? (
-        <Text style={[styles.tom, { color: t.muted }]}>{ting.length === 0 ? tekst.hjem.tom : tekst.hjem.tomKategori}</Text>
+        ting.length === 0 ? (
+          // Midt på skjermen når ingen venner har lagt ut noe.
+          <View style={styles.midt}>
+            <Text style={[styles.tom, styles.ingenMarg, { color: t.muted }]}>{tekst.hjem.antall(0)}</Text>
+          </View>
+        ) : (
+          <Text style={[styles.tom, { color: t.muted }]}>{tekst.hjem.tomKategori}</Text>
+        )
       ) : (
         <View style={styles.grid}>
           {synlige.map((x) => (
@@ -218,6 +227,9 @@ const styles = StyleSheet.create({
   chip: { height: 36, paddingHorizontal: 16, borderRadius: 18, borderWidth: 1, justifyContent: 'center' },
   chipText: { fontSize: 14, fontWeight: '500' },
   tom: { fontSize: 15, lineHeight: 21, textAlign: 'center', marginTop: 24 },
+  fyll: { flexGrow: 1 },
+  midt: { flex: 1, justifyContent: 'center', paddingBottom: 60 },
+  ingenMarg: { marginTop: 0 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 20 },
   kort: { width: '47%' },
   bilde: { width: '100%', aspectRatio: 4 / 5, borderRadius: 16, overflow: 'hidden' },

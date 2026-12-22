@@ -1,9 +1,12 @@
-import { StyleSheet, View, type ColorValue } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { AppState, StyleSheet, View, type ColorValue } from 'react-native';
 import { Text } from '../../components/Tekst';
 import { Tabs } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { logoFont, useTheme } from '../../lib/theme';
 import { tekst } from '../../lib/tekster';
+import { supabase } from '../../lib/supabase';
+import { useSession } from '../../lib/session';
 
 // vennskap-ikonet: en «v» i logo-fonten.
 function vIkon({ color, size }: { color: ColorValue; size: number }) {
@@ -35,8 +38,45 @@ function label({ focused, color, children }: { focused: boolean; color: ColorVal
   );
 }
 
+// Teller ting som venter på deg: venneforespørsler, låneforespørsler
+// og lån der vennen sier tingen er levert tilbake.
+function useVarsler() {
+  const { session } = useSession();
+  const myId = session?.user.id;
+  const [venner, setVenner] = useState(0);
+  const [lan, setLan] = useState(0);
+
+  const hent = useCallback(async () => {
+    if (!myId) return;
+    const [f, l] = await Promise.all([
+      supabase.from('friendships').select('id', { count: 'exact', head: true }).eq('addressee_id', myId).eq('status', 'pending'),
+      supabase
+        .from('loans')
+        .select('id', { count: 'exact', head: true })
+        .eq('owner_id', myId)
+        .or('status.eq.requested,and(status.eq.active,return_reported.eq.true)'),
+    ]);
+    setVenner(f.count ?? 0);
+    setLan(l.count ?? 0);
+  }, [myId]);
+
+  useEffect(() => {
+    hent();
+    const id = setInterval(hent, 60000);
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && hent());
+    return () => {
+      clearInterval(id);
+      sub.remove();
+    };
+  }, [hent]);
+
+  return { venner, lan, hent };
+}
+
 export default function TabsLayout() {
   const t = useTheme();
+  const varsler = useVarsler();
+  const merke = (n: number) => (n > 0 ? n : undefined);
   return (
     <Tabs
       screenOptions={{
@@ -46,10 +86,12 @@ export default function TabsLayout() {
         tabBarStyle: { backgroundColor: t.surface, borderTopColor: t.border },
         sceneStyle: { backgroundColor: t.bg },
         tabBarLabel: label,
+        tabBarBadgeStyle: { backgroundColor: t.fill, color: t.onFill, fontSize: 11 },
       }}
+      screenListeners={{ state: () => varsler.hent() }}
     >
       <Tabs.Screen name="hjem" options={{ title: tekst.faner.hjem, tabBarIcon: vIkon }} />
-      <Tabs.Screen name="venner" options={{ title: tekst.faner.venner, tabBarIcon: icon('people-outline') }} />
+      <Tabs.Screen name="venner" options={{ title: tekst.faner.venner, tabBarIcon: icon('people-outline'), tabBarBadge: merke(varsler.venner) }} />
       <Tabs.Screen
         name="legg-ut"
         options={{
@@ -63,7 +105,7 @@ export default function TabsLayout() {
           ),
         }}
       />
-      <Tabs.Screen name="lan" options={{ title: tekst.faner.lan, tabBarIcon: icon('swap-horizontal-outline', 0.85) }} />
+      <Tabs.Screen name="lan" options={{ title: tekst.faner.lan, tabBarIcon: icon('swap-horizontal-outline', 0.85), tabBarBadge: merke(varsler.lan) }} />
       <Tabs.Screen name="profil" options={{ title: tekst.faner.profil, tabBarIcon: icon('person-outline', 0.85) }} />
     </Tabs>
   );

@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/session';
-import { useTheme, type Theme } from '../lib/theme';
+import { logoFont, useTheme, type Theme } from '../lib/theme';
 import { tekst } from '../lib/tekster';
 import { bildeLenker, lastOppBilde, slettBilder } from '../lib/bilder';
 import TingVisning from '../components/TingVisning';
@@ -232,7 +232,7 @@ export default function LeggUtScreen({ redigerId }: { redigerId?: string }) {
         contentContainerStyle={[styles.container, { paddingTop: redigerId ? 16 : insets.top + 16 }]}
         keyboardShouldPersistTaps="handled"
       >
-        {!redigerId && <Text style={[styles.title, { color: t.text }]}>{tekst.leggUt.tittel}</Text>}
+        {!redigerId && <Text style={[styles.title, { color: t.accent }]}>{tekst.leggUt.tittel}</Text>}
 
         <View style={styles.photos}>
           {bilder.length < MAKS_BILDER && (
@@ -597,7 +597,7 @@ function Chip({
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   container: { paddingHorizontal: 20, paddingBottom: 24, gap: 24 },
-  title: { fontSize: 28, fontWeight: '600', letterSpacing: -0.5 },
+  title: { fontFamily: logoFont, fontWeight: 'normal', fontSize: 28, lineHeight: 40 },
   photos: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   add: { borderWidth: 1.5, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', gap: 8 },
   addBig: { width: '100%', height: 200, borderRadius: 18 },

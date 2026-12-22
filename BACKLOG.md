@@ -13,6 +13,8 @@ Ting vi skal gjøre senere.
 - **Grønn for «Ledig».** Vurder en dempet salviegrønn farge på merket «Ledig», og behold lavendel ellers.
 - **Sortering «Nærmest» på Utforsk.** ⚠️ Personvern: krever at brukeren oppgir sted. Det må i så fall være valgfritt, bare by eller postnummer (aldri adresse), og bare synlig for venner. For å regne avstand trengs en oversikt over hvor postnumrene ligger.
 - **Engelsk.** Legges til i `vennskap/lib/tekster.ts`. Appen velger språk ut fra telefonens innstilling, trolig med `expo-localization`.
+- **Skjul en venns ting fra feeden.** Man kan skjule en venns ting fra sin egen feed uten å fjerne vennskapet. Vennen ser fortsatt dine ting og får ikke beskjed. Man kan angre når som helst.
+- **Push-varsler på telefonen.** Varsel på låseskjermen ved venneforespørsel, låneforespørsel, godkjent lån, «levert tilbake» og påminnelse om retur (se README). Krever ekte testversjon (ikke Expo Go). ⚠️ Personvern: vi må lagre en varslingsnøkkel per telefon, og den må slettes ved utlogging og sletting av konto. Varslene bør ikke vise detaljer på låseskjermen uten at brukeren vil.
 - **Vennegrupper** (kanskje). I første versjon ser alle venner alt.
 - **«Gis bort» og kanskje «Til salgs»** (langt fram i tid). Egne seksjoner for ting man gir bort eller selger. «Til salgs» bryter med regelen i README om at det ikke skal være betaling mellom brukere, så den må avklares først.
 - **Abonnement**, for eksempel 5 venner gratis og betaling over det. Ikke i første versjon. Detaljene er ikke avklart.

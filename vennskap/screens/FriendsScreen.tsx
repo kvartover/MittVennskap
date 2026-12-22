@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/session';
-import { useTheme, type Theme } from '../lib/theme';
+import { logoFont, useTheme, type Theme } from '../lib/theme';
 import { tekst } from '../lib/tekster';
 
 type Vennskap = {
@@ -119,7 +119,7 @@ export default function FriendsScreen() {
       keyboardShouldPersistTaps="handled"
       refreshControl={<RefreshControl refreshing={laster} onRefresh={oppdater} tintColor={t.muted} />}
     >
-      <Text style={[styles.title, { color: t.text }]}>{tekst.venner.tittel}</Text>
+      <Text style={[styles.title, { color: t.accent }]}>{tekst.venner.tittel}</Text>
 
       <View style={[styles.search, { backgroundColor: t.surface, borderColor: t.border }]}>
         <Ionicons name="search-outline" size={20} color={t.muted} />
@@ -259,7 +259,7 @@ function Knapp({
 
 const styles = StyleSheet.create({
   container: { paddingHorizontal: 20, paddingBottom: 32, gap: 22 },
-  title: { fontSize: 28, fontWeight: '600', letterSpacing: -0.5 },
+  title: { fontFamily: logoFont, fontWeight: 'normal', fontSize: 28, lineHeight: 40 },
   search: {
     flexDirection: 'row',
     alignItems: 'center',

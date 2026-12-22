@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/session';
-import { useTheme } from '../lib/theme';
+import { logoFont, useTheme } from '../lib/theme';
 import { tekst } from '../lib/tekster';
 import { bildeLenker } from '../lib/bilder';
 import TingRutenett, { type Ting } from '../components/TingRutenett';
@@ -69,6 +69,7 @@ export default function ProfileScreen() {
       contentContainerStyle={[styles.container, { paddingTop: insets.top + 8 }]}
     >
       <View style={styles.topRow}>
+        <Text style={[styles.overskrift, { color: t.accent }]}>{tekst.profil.tittel}</Text>
         <Pressable
           onPress={() => router.push('/innstillinger')}
           accessibilityRole="button"
@@ -136,7 +137,8 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   container: { paddingHorizontal: 20, paddingBottom: 32, gap: 22 },
-  topRow: { flexDirection: 'row', justifyContent: 'flex-end' },
+  topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  overskrift: { fontFamily: logoFont, fontWeight: 'normal', fontSize: 28, lineHeight: 40 },
   iconButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   header: { alignItems: 'center', gap: 6 },
   avatar: { width: 88, height: 88, borderRadius: 44, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },

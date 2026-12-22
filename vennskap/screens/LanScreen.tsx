@@ -5,7 +5,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/session';
-import { useTheme, type Theme } from '../lib/theme';
+import { logoFont, useTheme, type Theme } from '../lib/theme';
 import { tekst } from '../lib/tekster';
 import { bildeLenker } from '../lib/bilder';
 import { antallDager, fraDato, idag, periode } from '../lib/datoer';
@@ -20,6 +20,7 @@ type Lan = {
   end_date: string;
   message: string | null;
   status: Status;
+  return_reported: boolean;
   items: { title: string; image_paths: string[] } | null;
 };
 
@@ -42,7 +43,7 @@ export default function LanScreen() {
     if (!myId) return;
     const { data } = await supabase
       .from('loans')
-      .select('id, item_id, owner_id, borrower_id, start_date, end_date, message, status, items(title, image_paths)')
+      .select('id, item_id, owner_id, borrower_id, start_date, end_date, message, status, return_reported, items(title, image_paths)')
       .order('start_date', { ascending: true });
     const liste = (data ?? []) as unknown as Lan[];
     setLan(liste);
@@ -55,18 +56,33 @@ export default function LanScreen() {
       setNavn(kart);
     }
     setLenker(await bildeLenker(liste.flatMap((l) => l.items?.image_paths.slice(0, 1) ?? [])));
+    return liste;
   }, [myId]);
 
   useFocusEffect(
     useCallback(() => {
-      hent();
-    }, [hent]),
+      // Venter noe på deg under «Låner ut», åpnes den delen.
+      hent().then((liste) => {
+        const venter = liste?.some(
+          (l) => l.owner_id === myId && (l.status === 'requested' || (l.status === 'active' && l.return_reported)),
+        );
+        if (venter) setFane('ut');
+      });
+    }, [hent, myId]),
   );
 
   async function oppdater() {
     setLaster(true);
     await hent();
     setLaster(false);
+  }
+
+  async function meldLevert(id: string) {
+    setBusy(true);
+    const { error } = await supabase.from('loans').update({ return_reported: true }).eq('id', id);
+    setBusy(false);
+    if (error) Alert.alert(tekst.felles.noeGikkGalt);
+    await hent();
   }
 
   async function settStatus(id: string, status: Status) {
@@ -92,7 +108,7 @@ export default function LanScreen() {
       contentContainerStyle={[styles.container, { paddingTop: insets.top + 16 }]}
       refreshControl={<RefreshControl refreshing={laster} onRefresh={oppdater} tintColor={t.muted} />}
     >
-      <Text style={[styles.tittel, { color: t.text }]}>{tekst.lan.tittel}</Text>
+      <Text style={[styles.tittel, { color: t.accent }]}>{tekst.lan.tittel}</Text>
 
       <View style={[styles.segment, { backgroundColor: t.border }]}>
         {(['ut', 'inn'] as const).map((f) => {
@@ -137,8 +153,14 @@ export default function LanScreen() {
           </Seksjon>
           <Seksjon t={t} tittel={tekst.lan.uteEventyr} vis={med('active').length > 0}>
             {med('active').map((l) => (
-              <Kort key={l.id} {...kortProps(l)} tittel={tittel(l)} melding={l.message} under={`${tekst.lan.hos(annen(l))} · ${periode(l.start_date, l.end_date)}`} aktivt={l}>
-                <Knapp t={t} label={tekst.lan.levertTilbake} fylt onPress={() => settStatus(l.id, 'returned')} disabled={busy} />
+              <Kort key={l.id} {...kortProps(l)} tittel={tittel(l)} melding={l.message} under={`${l.return_reported ? tekst.lan.harLevert(annen(l)) : tekst.lan.hos(annen(l))} · ${periode(l.start_date, l.end_date)}`} aktivt={l}>
+                <Knapp
+                  t={t}
+                  label={l.return_reported ? tekst.lan.bekreftLevert : tekst.lan.levertTilbake}
+                  fylt
+                  onPress={() => settStatus(l.id, 'returned')}
+                  disabled={busy}
+                />
               </Kort>
             ))}
           </Seksjon>
@@ -161,7 +183,13 @@ export default function LanScreen() {
           </Seksjon>
           <Seksjon t={t} tittel={tekst.lan.hosDeg} vis={med('active').length > 0}>
             {med('active').map((l) => (
-              <Kort key={l.id} {...kortProps(l)} tittel={tittel(l)} melding={l.message} under={`${tekst.lan.fraNavn(annen(l))} · ${periode(l.start_date, l.end_date)}`} aktivt={l} />
+              <Kort key={l.id} {...kortProps(l)} tittel={tittel(l)} melding={l.message} under={`${tekst.lan.fraNavn(annen(l))} · ${periode(l.start_date, l.end_date)}`} aktivt={l}>
+                {l.return_reported ? (
+                  <Text style={[styles.venter, { color: t.muted }]}>{tekst.lan.venterBekreftelse(annen(l))}</Text>
+                ) : (
+                  <Knapp t={t} label={tekst.lan.meldLevert} fylt onPress={() => meldLevert(l.id)} disabled={busy} />
+                )}
+              </Kort>
             ))}
           </Seksjon>
         </>
@@ -286,7 +314,7 @@ function Knapp({
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   container: { paddingHorizontal: 20, paddingBottom: 32, gap: 20 },
-  tittel: { fontSize: 28, fontWeight: '600', letterSpacing: -0.5 },
+  tittel: { fontFamily: logoFont, fontWeight: 'normal', fontSize: 28, lineHeight: 40 },
   segment: { flexDirection: 'row', padding: 4, borderRadius: 14 },
   segmentKnapp: { flex: 1, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   segmentTekst: { fontSize: 14, fontWeight: '600' },
@@ -298,6 +326,7 @@ const styles = StyleSheet.create({
   miniBilde: { width: 48, height: 60, borderRadius: 10, overflow: 'hidden' },
   kortTittel: { fontSize: 15, fontWeight: '600' },
   kortUnder: { fontSize: 13, marginTop: 2 },
+  venter: { flex: 1, fontSize: 14, textAlign: 'center' },
   merke: { fontSize: 12, fontWeight: '600', paddingVertical: 4, paddingHorizontal: 9, borderRadius: 10, overflow: 'hidden' },
   melding: { fontSize: 14, lineHeight: 20, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, overflow: 'hidden' },
   bar: { height: 6, borderRadius: 3, overflow: 'hidden' },

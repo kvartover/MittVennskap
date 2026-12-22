@@ -25,7 +25,6 @@ export const tekst = {
     alle: 'Alle',
     sorter: 'Sorter',
     sortering: { nyeste: 'Nyeste', ledig: 'Ledig først', venn: 'Etter venn' },
-    tom: 'Når vennene dine legger ut ting, dukker de opp her.',
     tomKategori: 'Ingen ting i denne kategorien ennå.',
   },
   lan: {
@@ -76,6 +75,10 @@ export const tekst = {
     ikkeNa: 'Ikke nå',
     utlevert: 'Utlevert',
     levertTilbake: 'Levert tilbake',
+    meldLevert: 'Jeg har levert den tilbake',
+    venterBekreftelse: (navn: string) => `Venter på at ${navn} bekrefter`,
+    harLevert: (navn: string) => `${navn} sier den er levert tilbake`,
+    bekreftLevert: 'Bekreft levert',
     avlys: 'Avlys',
     angre: 'Angre',
     status: {
@@ -94,6 +97,7 @@ export const tekst = {
     ikkeTilgang: 'Du kan bare se profilen til vennene dine.',
   },
   profil: {
+    tittel: 'Min profil',
     privat: 'Bare vennene dine ser profilen din',
     ting: 'ting i skapet',
     venner: 'venner',
@@ -231,6 +235,13 @@ export const tekst = {
     utseende: 'Utseende',
     utseendeValg: { auto: 'Som telefonen', light: 'Lys', dark: 'Mørk' },
     loggUt: 'Logg ut',
+    slettKonto: 'Slett konto',
+    slettHjelp: 'Sletter profilen, vennelisten, tingene, bildene og lånene dine for godt. Det kan ikke angres.',
+    slettSporsmal: 'Slette kontoen?',
+    slettBekreft: 'Alt du har lagt inn slettes for godt, også bildene. Det kan ikke angres.',
+    slettJa: 'Slett',
+    avbryt: 'Avbryt',
+    aktiveLan: 'Du har pågående lån. Avslutt dem før du sletter kontoen.',
   },
   faner: {
     hjem: 'vennskap',
