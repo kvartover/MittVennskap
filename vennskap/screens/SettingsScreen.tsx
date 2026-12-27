@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { Text, TextInput } from '../components/Tekst';
+import { Personvern } from '../components/Personvern';
 import { supabase } from '../lib/supabase';
 import { signOut, slettKonto } from '../lib/auth';
 import { useSession } from '../lib/session';
@@ -77,6 +78,7 @@ export default function SettingsScreen() {
   }
 
   const [sletter, setSletter] = useState(false);
+  const [visPersonvern, setVisPersonvern] = useState(false);
 
   function spørOmSletting() {
     Alert.alert(tekst.innstillinger.slettSporsmal, tekst.innstillinger.slettBekreft, [
@@ -221,6 +223,11 @@ export default function SettingsScreen() {
         <Text style={[styles.buttonText, { color: t.text }]}>{tekst.innstillinger.loggUt}</Text>
       </Pressable>
 
+      <Pressable onPress={() => setVisPersonvern(true)} accessibilityRole="link" hitSlop={8} style={styles.personvern}>
+        <Text style={[styles.slettTekst, { color: t.accent }]}>{tekst.personvern.lenke}</Text>
+      </Pressable>
+      <Personvern synlig={visPersonvern} lukk={() => setVisPersonvern(false)} />
+
       <View style={styles.slettGruppe}>
         <Pressable
           onPress={spørOmSletting}
@@ -266,6 +273,7 @@ const styles = StyleSheet.create({
   teller: { fontSize: 12, textAlign: 'right' },
   button: { height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
   outline: { borderWidth: 1 },
+  personvern: { alignSelf: 'center', paddingVertical: 8, paddingHorizontal: 16 },
   slettGruppe: { gap: 6, marginTop: 8, alignItems: 'center' },
   slettKnapp: { paddingVertical: 8, paddingHorizontal: 16 },
   slettTekst: { fontSize: 15, fontWeight: '600' },

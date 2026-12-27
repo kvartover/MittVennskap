@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../components/Tekst';
+import { Personvern } from '../components/Personvern';
 import { signInWithGoogle } from '../lib/auth';
 import { logoFont, useTheme } from '../lib/theme';
 import { tekst } from '../lib/tekster';
@@ -9,6 +10,7 @@ export default function LoginScreen() {
   const t = useTheme();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [visPersonvern, setVisPersonvern] = useState(false);
 
   async function google() {
     setBusy(true);
@@ -51,7 +53,11 @@ export default function LoginScreen() {
         <Text style={[styles.small, { color: t.muted }]}>
           {tekst.login.privat}
         </Text>
+        <Pressable onPress={() => setVisPersonvern(true)} accessibilityRole="link" hitSlop={8}>
+          <Text style={[styles.small, styles.lenke, { color: t.accent }]}>{tekst.personvern.loginLenke}</Text>
+        </Pressable>
       </View>
+      <Personvern synlig={visPersonvern} lukk={() => setVisPersonvern(false)} />
     </View>
   );
 }
@@ -66,4 +72,5 @@ const styles = StyleSheet.create({
   buttonText: { fontSize: 16, fontWeight: '600' },
   error: { fontSize: 14, textAlign: 'center' },
   small: { fontSize: 13, textAlign: 'center' },
+  lenke: { fontWeight: '600' },
 });

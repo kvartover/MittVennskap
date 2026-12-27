@@ -30,6 +30,9 @@ Ting vi skal gjøre senere.
 - **Gammelt Supabase-prosjekt** med «vennskap-rester». Sjekk det og slett det.
 
 ## Før lansering
-- Skriv en personvernerklæring som forklarer hva vi lagrer, hvorfor, hvor (EU) og hvordan man sletter kontoen. Den må være ferdig før Google-appen publiseres.
+- **Personvernerklæring:** den ligger i appen (`personvern` i `vennskap/lib/tekster.ts`). Gjenstår:
+  - Bytt «vennskap» som ansvarlig til organisasjonsnavnet når det finnes.
+  - Legg den på en offentlig nettside (f.eks. mittvennskap.no/personvern). App Store og Google krever en lenke.
+  - Sjekk om Supabase har sikkerhetskopier som kan inneholde slettede data en kort tid, og skriv det i så fall inn.
 - Fjern `exp://**` fra Redirect URLs i Supabase. Den brukes bare til testing i Expo Go.
 - Google: publiser appen i Google Auth Platform. I dag har den bare testbrukere.

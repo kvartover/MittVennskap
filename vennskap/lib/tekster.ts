@@ -5,6 +5,76 @@ export const tekst = {
     noeGikkGalt: 'Noe gikk galt. Prøv igjen.',
     kommerSnart: 'Kommer snart.',
   },
+  personvern: {
+    lenke: 'Personvern',
+    loginLenke: 'Slik tar vi vare på dataene dine',
+    tittel: 'Personvern',
+    lukk: 'Lukk',
+    oppdatert: 'Sist oppdatert 27. desember 2026',
+    // Ansvarlig: endres til organisasjonsnavn når det finnes.
+    deler: [
+      {
+        overskrift: 'Kort fortalt',
+        tekst:
+          'vennskap er en privat app der venner låner hverandres ting. Vi lagrer bare det som trengs for at appen skal virke. Alt lagres i EU. Vi selger ikke data, viser ikke reklame og sporer deg ikke. Du kan slette kontoen og alle data når du vil.',
+      },
+      {
+        overskrift: 'Hvem er ansvarlig',
+        tekst: 'vennskap er ansvarlig for dataene dine. Spørsmål om personvern sender du til hello@mittvennskap.no.',
+      },
+      {
+        overskrift: 'Hva vi lagrer',
+        tekst:
+          '• Innlogging: e-postadressen din. Når du logger inn med Google, får vi også navnet ditt og en lenke til profilbildet ditt hos Google. Dette lagres av innloggingstjenesten, men vises ikke i appen.\n' +
+          '• Profil: brukernavnet ditt. Fullt navn og «Om deg» bare hvis du selv fyller det ut.\n' +
+          '• Venner: hvem du er venn med, og venneforespørsler.\n' +
+          '• Ting: bilder, navn, kategori, størrelse, merke, notater, vilkår, maks lånetid og datoer du har blokkert.\n' +
+          '• Lån: hvem som låner hva, datoer, meldinger og status.\n' +
+          '• På telefonen: innloggingen din og valget av lys eller mørk modus, i telefonens sikre lagring.',
+      },
+      {
+        overskrift: 'Hva vi ikke lagrer',
+        tekst: 'Vi ber ikke om posisjonen din, kontaktene dine eller betalingsopplysninger. Vi bruker ikke analyseverktøy eller reklame.',
+      },
+      {
+        overskrift: 'Hvem som ser hva',
+        tekst:
+          '• Alle som er logget inn kan finne deg på brukernavnet ditt i søk. De ser bare brukernavnet.\n' +
+          '• Bare vennene dine ser profilen din, tingene dine og bildene dine.\n' +
+          '• Bare du og den andre i et lån ser lånet og meldingene.\n' +
+          '• Bare du ser datoene du har blokkert. Venner ser bare at dagene er opptatt.\n' +
+          '• Bildene er private og vises bare gjennom midlertidige lenker.',
+      },
+      {
+        overskrift: 'Hvorfor vi lagrer det',
+        tekst:
+          'Vi bruker opplysningene bare for å levere appen: logge deg inn, vise tingene dine til vennene dine og holde styr på lån. Grunnlaget er avtalen mellom deg og oss når du bruker appen (personvernforordningen artikkel 6 nr. 1 bokstav b).',
+      },
+      {
+        overskrift: 'Hvor dataene ligger',
+        tekst:
+          'Dataene lagres hos Supabase på servere i EU. Supabase behandler dataene på våre vegne. Google brukes bare til innlogging. Supabase kan føre en teknisk logg (for eksempel IP-adresse) i kort tid for drift og sikkerhet.',
+      },
+      {
+        overskrift: 'Hvor lenge',
+        tekst:
+          'Vi lagrer opplysningene så lenge du har konto. Sletter du en ting, slettes den med bildene. Sletter du kontoen, slettes profilen, vennene, tingene, bildene, lånene og meldingene dine med en gang.',
+      },
+      {
+        overskrift: 'Dine rettigheter',
+        tekst:
+          'Du kan be om innsyn i, retting av og sletting av opplysningene dine, og få dem utlevert. Mye kan du gjøre selv i appen. Kontoen sletter du under Innstillinger → Slett konto. Ellers skriver du til hello@mittvennskap.no. Mener du at vi bryter reglene, kan du klage til Datatilsynet.',
+      },
+      {
+        overskrift: 'Aldersgrense',
+        tekst: 'Du må være minst 16 år for å bruke vennskap.',
+      },
+      {
+        overskrift: 'Endringer',
+        tekst: 'Endrer vi denne teksten, oppdaterer vi datoen øverst. Ved store endringer sier vi fra i appen.',
+      },
+    ],
+  },
   login: {
     tagline: 'Lån fine ting av vennene dine',
     google: 'Fortsett med Google',
