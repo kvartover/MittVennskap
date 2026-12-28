@@ -225,11 +225,11 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, paddingHorizontal: 24, paddingTop: 120, paddingBottom: 56 },
+  container: { flex: 1, paddingHorizontal: 24, paddingTop: 100, paddingBottom: 96 },
   top: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
   logo: { fontFamily: logoFont, fontSize: 48, lineHeight: 56 },
   tagline: { fontSize: 16 },
-  bottom: { gap: 16 },
+  bottom: { gap: 14 },
   button: { height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
   hvit: { backgroundColor: '#FFFFFF' },
   kant: { borderWidth: 1, borderColor: '#000000' },
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
   // Systemskrift, som i Apple-knappen.
   hvitTekst: { color: '#000000', fontSize: 20, fontWeight: '500' },
   buttonText: { fontSize: 16, fontWeight: '600' },
-  lenkeKnapp: { fontSize: 15, fontWeight: '600', textAlign: 'center' },
+  lenkeKnapp: { fontSize: 16, fontWeight: '600', textAlign: 'center', paddingVertical: 10 },
   inputRow: { height: 50, borderRadius: 14, borderWidth: 1, paddingHorizontal: 14, justifyContent: 'center' },
   input: { fontSize: 16, height: '100%' },
   kode: { letterSpacing: 4 },
