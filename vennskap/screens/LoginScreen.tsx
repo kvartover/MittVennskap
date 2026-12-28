@@ -1,18 +1,34 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, useColorScheme, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text as SystemText,
+  useColorScheme,
+  View,
+} from 'react-native';
 import * as AppleAuthentication from 'expo-apple-authentication';
-import { Text } from '../components/Tekst';
+import { Text, TextInput } from '../components/Tekst';
 import { Personvern } from '../components/Personvern';
-import { signInWithApple, signInWithGoogle } from '../lib/auth';
+import { bekreftEpostKode, sendEpostKode, signInWithApple, signInWithGoogle } from '../lib/auth';
 import { logoFont, useTheme } from '../lib/theme';
 import { tekst } from '../lib/tekster';
 
+type Metode = 'apple' | 'google' | 'epost';
+
 export default function LoginScreen() {
   const t = useTheme();
-  const [busy, setBusy] = useState(false);
+  const [laster, setLaster] = useState<Metode | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [visPersonvern, setVisPersonvern] = useState(false);
   const [harApple, setHarApple] = useState(false);
+  // E-post: null = vis knappene, 'epost' = skriv e-post, 'kode' = skriv kode.
+  const [steg, setSteg] = useState<null | 'epost' | 'kode'>(null);
+  const [epost, setEpost] = useState('');
+  const [kode, setKode] = useState('');
   const mork = useColorScheme() === 'dark';
 
   // Apple-innlogging finnes bare på iPhone (og iPad).
@@ -20,66 +36,191 @@ export default function LoginScreen() {
     AppleAuthentication.isAvailableAsync().then(setHarApple).catch(() => setHarApple(false));
   }, []);
 
-  async function logginn(metode: () => Promise<void>) {
-    setBusy(true);
+  async function logginn(metode: Metode, handling: () => Promise<void>, feiltekst?: string) {
+    if (laster) return;
+    setLaster(metode);
     setError(null);
     try {
-      await metode();
+      await handling();
     } catch (e) {
-      setError(e instanceof Error ? e.message : tekst.felles.noeGikkGalt);
+      setError(feiltekst ?? (e instanceof Error ? e.message : tekst.felles.noeGikkGalt));
     } finally {
-      setBusy(false);
+      setLaster(null);
     }
   }
 
+  function sendKode() {
+    const renset = epost.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(renset)) {
+      setError(tekst.login.ugyldigEpost);
+      return;
+    }
+    setEpost(renset);
+    logginn('epost', async () => {
+      await sendEpostKode(renset);
+      setKode('');
+      setSteg('kode');
+    });
+  }
+
+  function bekreftKode() {
+    logginn('epost', () => bekreftEpostKode(epost, kode.trim()), tekst.login.feilKode);
+  }
+
+  function tilbake() {
+    setError(null);
+    setSteg(steg === 'kode' ? 'epost' : null);
+  }
+
+  // Samme utseende som Apples hvite knapp: hvit, tynn kant i lys modus.
+  const hvitKnapp = [styles.button, styles.hvit, !mork && styles.kant];
+
   return (
-    <View style={[styles.container, { backgroundColor: t.bg }]}>
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      style={[styles.container, { backgroundColor: t.bg }]}
+    >
       <View style={styles.top}>
         <Text style={[styles.logo, { color: t.accent }]}>vennskap</Text>
         <Text style={[styles.tagline, { color: t.muted }]}>{tekst.login.tagline}</Text>
       </View>
 
       <View style={styles.bottom}>
-        {harApple && (
-          <AppleAuthentication.AppleAuthenticationButton
-            buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
-            buttonStyle={
-              mork
-                ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
-                : AppleAuthentication.AppleAuthenticationButtonStyle.WHITE_OUTLINE
-            }
-            cornerRadius={27}
-            style={[styles.button, busy && styles.dempet]}
-            onPress={() => !busy && logginn(signInWithApple)}
-          />
+        {steg === null && (
+          <>
+            {harApple && (
+              <AppleAuthentication.AppleAuthenticationButton
+                buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+                buttonStyle={
+                  mork
+                    ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
+                    : AppleAuthentication.AppleAuthenticationButtonStyle.WHITE_OUTLINE
+                }
+                cornerRadius={27}
+                style={[styles.button, laster && laster !== 'apple' && styles.dempet]}
+                onPress={() => logginn('apple', signInWithApple)}
+              />
+            )}
+            <Pressable
+              onPress={() => logginn('google', signInWithGoogle)}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                hvitKnapp,
+                { transform: [{ scale: pressed ? 0.96 : 1 }] },
+                laster && laster !== 'google' && styles.dempet,
+              ]}
+            >
+              {laster === 'google' ? (
+                <ActivityIndicator color="#000" />
+              ) : (
+                <View style={styles.rad}>
+                  <Image source={require('../assets/google-g.png')} style={styles.g} />
+                  <SystemText style={styles.hvitTekst}>{tekst.login.google}</SystemText>
+                </View>
+              )}
+            </Pressable>
+            <Pressable
+              onPress={() => {
+                setError(null);
+                setSteg('epost');
+              }}
+              accessibilityRole="button"
+              hitSlop={8}
+            >
+              <Text style={[styles.lenkeKnapp, { color: t.accent }]}>{tekst.login.epost}</Text>
+            </Pressable>
+          </>
         )}
-        <Pressable
-          onPress={() => logginn(signInWithGoogle)}
-          disabled={busy}
-          accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.button,
-            { backgroundColor: t.fill, transform: [{ scale: pressed ? 0.96 : 1 }] },
-          ]}
-        >
-          {busy ? (
-            <ActivityIndicator color={t.onFill} />
-          ) : (
-            <Text style={[styles.buttonText, { color: t.onFill }]}>{tekst.login.google}</Text>
-          )}
-        </Pressable>
+
+        {steg === 'epost' && (
+          <>
+            <View style={[styles.inputRow, { backgroundColor: t.surface, borderColor: t.border }]}>
+              <TextInput
+                value={epost}
+                onChangeText={setEpost}
+                placeholder={tekst.login.epostPlassholder}
+                placeholderTextColor={t.muted}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoComplete="email"
+                textContentType="emailAddress"
+                autoFocus
+                returnKeyType="send"
+                onSubmitEditing={sendKode}
+                style={[styles.input, { color: t.text }]}
+              />
+            </View>
+            <Pressable
+              onPress={sendKode}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                styles.button,
+                { backgroundColor: t.fill, transform: [{ scale: pressed ? 0.96 : 1 }] },
+              ]}
+            >
+              {laster ? (
+                <ActivityIndicator color={t.onFill} />
+              ) : (
+                <Text style={[styles.buttonText, { color: t.onFill }]}>{tekst.login.sendKode}</Text>
+              )}
+            </Pressable>
+          </>
+        )}
+
+        {steg === 'kode' && (
+          <>
+            <Text style={[styles.small, { color: t.text }]}>{tekst.login.kodeSendt(epost)}</Text>
+            <View style={[styles.inputRow, { backgroundColor: t.surface, borderColor: t.border }]}>
+              <TextInput
+                value={kode}
+                onChangeText={(v) => setKode(v.replace(/\D/g, ''))}
+                placeholder={tekst.login.kodePlassholder}
+                placeholderTextColor={t.muted}
+                keyboardType="number-pad"
+                textContentType="oneTimeCode"
+                autoComplete="one-time-code"
+                maxLength={10}
+                autoFocus
+                style={[styles.input, styles.kode, { color: t.text }]}
+              />
+            </View>
+            <Pressable
+              onPress={bekreftKode}
+              disabled={kode.length < 6}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                styles.button,
+                { backgroundColor: t.fill, transform: [{ scale: pressed ? 0.96 : 1 }] },
+                kode.length < 6 && styles.dempet,
+              ]}
+            >
+              {laster ? (
+                <ActivityIndicator color={t.onFill} />
+              ) : (
+                <Text style={[styles.buttonText, { color: t.onFill }]}>{tekst.login.loggInn}</Text>
+              )}
+            </Pressable>
+          </>
+        )}
+
+        {steg !== null && (
+          <Pressable onPress={tilbake} accessibilityRole="button" hitSlop={8}>
+            <Text style={[styles.lenkeKnapp, { color: t.accent }]}>
+              {steg === 'kode' ? tekst.login.annenEpost : tekst.login.tilbake}
+            </Text>
+          </Pressable>
+        )}
 
         {error && <Text style={[styles.error, { color: t.text }]}>{error}</Text>}
 
-        <Text style={[styles.small, { color: t.muted }]}>
-          {tekst.login.privat}
-        </Text>
+        <Text style={[styles.small, { color: t.muted }]}>{tekst.login.privat}</Text>
         <Pressable onPress={() => setVisPersonvern(true)} accessibilityRole="link" hitSlop={8}>
           <Text style={[styles.small, styles.lenke, { color: t.accent }]}>{tekst.personvern.loginLenke}</Text>
         </Pressable>
       </View>
       <Personvern synlig={visPersonvern} lukk={() => setVisPersonvern(false)} />
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -90,7 +231,17 @@ const styles = StyleSheet.create({
   tagline: { fontSize: 16 },
   bottom: { gap: 16 },
   button: { height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
+  hvit: { backgroundColor: '#FFFFFF' },
+  kant: { borderWidth: 1, borderColor: '#000000' },
+  rad: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  g: { width: 20, height: 20 },
+  // Systemskrift, som i Apple-knappen.
+  hvitTekst: { color: '#000000', fontSize: 20, fontWeight: '500' },
   buttonText: { fontSize: 16, fontWeight: '600' },
+  lenkeKnapp: { fontSize: 15, fontWeight: '600', textAlign: 'center' },
+  inputRow: { height: 50, borderRadius: 14, borderWidth: 1, paddingHorizontal: 14, justifyContent: 'center' },
+  input: { fontSize: 16, height: '100%' },
+  kode: { letterSpacing: 4 },
   dempet: { opacity: 0.5 },
   error: { fontSize: 14, textAlign: 'center' },
   small: { fontSize: 13, textAlign: 'center' },

@@ -40,6 +40,10 @@ Ting vi skal gjøre senere.
   - Legg den på en offentlig nettside (f.eks. mittvennskap.no/personvern). App Store og Google krever en lenke.
   - Sjekk om Supabase har sikkerhetskopier som kan inneholde slettede data en kort tid, og skriv det i så fall inn.
 - Fjern `exp://**` fra Redirect URLs i Supabase. Den brukes bare til testing i Expo Go.
+- **Flytt kontoene til mittvennskap.no / organisasjonen.** Flere tjenester er satt opp med privat e-post eller privatperson. Sett først opp `hello@mittvennskap.no` så den kan brukes (den finnes, men er ikke i bruk). Gjelder:
+  - Brevo (laget med privat e-post).
+  - Apple-utviklerkontoen (registrert på privatperson, så navnet vises i TestFlight og App Store).
+  - Sjekk også Expo, Supabase og Google.
 - **Trekk tilbake Apple-innlogging ved sletting av konto.** Apple krever at appen sier fra til Apple når noen med Apple-innlogging sletter kontoen. ⚠️ Sikkerhet: det krever en hemmelig nøkkel fra Apple, som må ligge på serveren (Supabase), aldri i appen eller på GitHub.
 - **Google-innloggingen:**
   - Publiser appen i Google Auth Platform. I dag har den bare testbrukere, så bare de kan logge inn.

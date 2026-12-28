@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../components/Tekst';
+import { signOut, slettKonto } from '../lib/auth';
 import { supabase } from '../lib/supabase';
 import { logoFont, useTheme } from '../lib/theme';
 import { tekst } from '../lib/tekster';
@@ -14,7 +15,34 @@ export default function UsernameScreen({ userId, onDone }: { userId: string; onD
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const ok = VALID.test(username);
+  const [tatt, setTatt] = useState(false);
+
+  const ok = VALID.test(username) && !tatt;
+
+  // Sjekk om brukernavnet er ledig mens man skriver (litt etter siste tastetrykk).
+  useEffect(() => {
+    setTatt(false);
+    setError(null);
+    if (!VALID.test(username)) return;
+    let aktuell = true;
+    const timer = setTimeout(async () => {
+      const { data } = await supabase.rpc('find_user', { p_username: username });
+      if (aktuell) setTatt((data ?? []).some((p: { id: string }) => p.id !== userId));
+    }, 400);
+    return () => {
+      aktuell = false;
+      clearTimeout(timer);
+    };
+  }, [username, userId]);
+
+  // Tilbake før brukernavn er valgt: kontoen er tom, så den slettes (personvern).
+  async function tilbake() {
+    try {
+      await slettKonto(userId);
+    } catch {
+      await signOut();
+    }
+  }
 
   async function save() {
     if (!ok) return;
@@ -34,6 +62,9 @@ export default function UsernameScreen({ userId, onDone }: { userId: string; onD
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={[styles.container, { backgroundColor: t.bg }]}
     >
+      <Pressable onPress={tilbake} accessibilityRole="button" hitSlop={12} style={styles.tilbake}>
+        <Text style={[styles.tilbakeTekst, { color: t.accent }]}>{tekst.login.tilbake}</Text>
+      </Pressable>
       <View style={styles.top}>
         <Text style={[styles.logo, { color: t.accent }]}>vennskap</Text>
         <Text style={[styles.title, { color: t.text }]}>{tekst.brukernavn.tittel}</Text>
@@ -58,31 +89,35 @@ export default function UsernameScreen({ userId, onDone }: { userId: string; onD
             returnKeyType="done"
           />
         </View>
-        {error && <Text style={[styles.error, { color: t.text }]}>{error}</Text>}
-      </View>
-
-      <Pressable
-        onPress={save}
-        disabled={!ok || busy}
-        accessibilityRole="button"
-        style={({ pressed }) => [
-          styles.button,
-          { backgroundColor: ok ? t.fill : t.border, transform: [{ scale: pressed ? 0.96 : 1 }] },
-        ]}
-      >
-        {busy ? (
-          <ActivityIndicator color={t.onFill} />
-        ) : (
-          <Text style={[styles.buttonText, { color: ok ? t.onFill : t.muted }]}>{tekst.brukernavn.knapp}</Text>
+        {(tatt || error) && (
+          <Text style={[styles.error, { color: t.feil }]}>{tatt ? tekst.brukernavn.tatt : error}</Text>
         )}
-      </Pressable>
+
+        <Pressable
+          onPress={save}
+          disabled={!ok || busy}
+          accessibilityRole="button"
+          style={({ pressed }) => [
+            styles.button,
+            { backgroundColor: ok ? t.fill : t.border, transform: [{ scale: pressed ? 0.96 : 1 }] },
+          ]}
+        >
+          {busy ? (
+            <ActivityIndicator color={t.onFill} />
+          ) : (
+            <Text style={[styles.buttonText, { color: ok ? t.onFill : t.muted }]}>{tekst.brukernavn.knapp}</Text>
+          )}
+        </Pressable>
+      </View>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, paddingHorizontal: 24, paddingTop: 100, paddingBottom: 48 },
-  top: { flex: 1, gap: 12 },
+  container: { flex: 1, paddingHorizontal: 24, paddingTop: 64, paddingBottom: 48 },
+  tilbake: { alignSelf: 'flex-start', marginBottom: 12 },
+  tilbakeTekst: { fontSize: 15, fontWeight: '600' },
+  top: { gap: 12 },
   logo: { fontFamily: logoFont, fontSize: 28, lineHeight: 34, marginBottom: 24 },
   title: { fontSize: 28, fontWeight: '600' },
   help: { fontSize: 15, lineHeight: 21 },
@@ -98,6 +133,6 @@ const styles = StyleSheet.create({
   at: { fontSize: 17, marginRight: 2 },
   input: { flex: 1, fontSize: 17, height: '100%' },
   error: { fontSize: 14 },
-  button: { height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
+  button: { height: 54, marginTop: 12, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
   buttonText: { fontSize: 16, fontWeight: '600' },
 });

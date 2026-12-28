@@ -56,6 +56,18 @@ export async function signInWithApple() {
   if (error) throw error;
 }
 
+// Logg inn med engangskode på e-post (ingen passord). Steg 1: send koden.
+export async function sendEpostKode(epost: string) {
+  const { error } = await supabase.auth.signInWithOtp({ email: epost, options: { shouldCreateUser: true } });
+  if (error) throw error;
+}
+
+// Steg 2: sjekk koden brukeren skrev inn.
+export async function bekreftEpostKode(epost: string, kode: string) {
+  const { error } = await supabase.auth.verifyOtp({ email: epost, token: kode, type: 'email' });
+  if (error) throw error;
+}
+
 export async function signOut() {
   await supabase.auth.signOut();
 }
