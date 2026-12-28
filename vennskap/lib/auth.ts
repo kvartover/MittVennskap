@@ -1,3 +1,5 @@
+import * as AppleAuthentication from 'expo-apple-authentication';
+import * as Crypto from 'expo-crypto';
 import * as WebBrowser from 'expo-web-browser';
 import { makeRedirectUri } from 'expo-auth-session';
 import { supabase } from './supabase';
@@ -26,6 +28,32 @@ export async function signInWithGoogle() {
 
   const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
   if (exchangeError) throw exchangeError;
+}
+
+// Logg inn med Apple (bare iPhone). Innebygd i telefonen, uten nettleser.
+// Vi ber bare om e-post (som brukeren kan skjule), ikke navn.
+// Nonce: hindrer at en gammel innloggingsbillett kan brukes på nytt.
+export async function signInWithApple() {
+  const nonce = Crypto.randomUUID();
+  const nonceHash = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, nonce);
+  let credential: AppleAuthentication.AppleAuthenticationCredential;
+  try {
+    credential = await AppleAuthentication.signInAsync({
+      requestedScopes: [AppleAuthentication.AppleAuthenticationScope.EMAIL],
+      nonce: nonceHash,
+    });
+  } catch (e) {
+    if ((e as { code?: string }).code === 'ERR_REQUEST_CANCELED') return; // avbrutt av brukeren
+    throw e;
+  }
+  if (!credential.identityToken) throw new Error(tekst.login.ingenKode);
+
+  const { error } = await supabase.auth.signInWithIdToken({
+    provider: 'apple',
+    token: credential.identityToken,
+    nonce,
+  });
+  if (error) throw error;
 }
 
 export async function signOut() {

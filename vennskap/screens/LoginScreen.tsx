@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, useColorScheme, View } from 'react-native';
+import * as AppleAuthentication from 'expo-apple-authentication';
 import { Text } from '../components/Tekst';
 import { Personvern } from '../components/Personvern';
-import { signInWithGoogle } from '../lib/auth';
+import { signInWithApple, signInWithGoogle } from '../lib/auth';
 import { logoFont, useTheme } from '../lib/theme';
 import { tekst } from '../lib/tekster';
 
@@ -11,12 +12,19 @@ export default function LoginScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [visPersonvern, setVisPersonvern] = useState(false);
+  const [harApple, setHarApple] = useState(false);
+  const mork = useColorScheme() === 'dark';
 
-  async function google() {
+  // Apple-innlogging finnes bare på iPhone (og iPad).
+  useEffect(() => {
+    AppleAuthentication.isAvailableAsync().then(setHarApple).catch(() => setHarApple(false));
+  }, []);
+
+  async function logginn(metode: () => Promise<void>) {
     setBusy(true);
     setError(null);
     try {
-      await signInWithGoogle();
+      await metode();
     } catch (e) {
       setError(e instanceof Error ? e.message : tekst.felles.noeGikkGalt);
     } finally {
@@ -32,8 +40,21 @@ export default function LoginScreen() {
       </View>
 
       <View style={styles.bottom}>
+        {harApple && (
+          <AppleAuthentication.AppleAuthenticationButton
+            buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+            buttonStyle={
+              mork
+                ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE
+                : AppleAuthentication.AppleAuthenticationButtonStyle.WHITE_OUTLINE
+            }
+            cornerRadius={27}
+            style={[styles.button, busy && styles.dempet]}
+            onPress={() => !busy && logginn(signInWithApple)}
+          />
+        )}
         <Pressable
-          onPress={google}
+          onPress={() => logginn(signInWithGoogle)}
           disabled={busy}
           accessibilityRole="button"
           style={({ pressed }) => [
@@ -70,6 +91,7 @@ const styles = StyleSheet.create({
   bottom: { gap: 16 },
   button: { height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
   buttonText: { fontSize: 16, fontWeight: '600' },
+  dempet: { opacity: 0.5 },
   error: { fontSize: 14, textAlign: 'center' },
   small: { fontSize: 13, textAlign: 'center' },
   lenke: { fontWeight: '600' },

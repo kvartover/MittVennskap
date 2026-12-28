@@ -11,6 +11,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "no.mittvennskap.app",
+      "usesAppleSignIn": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -29,6 +30,7 @@
     },
     "plugins": [
       "expo-secure-store",
+      "expo-apple-authentication",
       "expo-web-browser",
       "expo-font",
       "expo-router",
