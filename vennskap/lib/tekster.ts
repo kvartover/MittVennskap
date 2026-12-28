@@ -10,7 +10,7 @@ export const tekst = {
     loginLenke: 'Slik tar vi vare på dataene dine',
     tittel: 'Personvern',
     lukk: 'Lukk',
-    oppdatert: 'Sist oppdatert 27. desember 2026',
+    oppdatert: 'Sist oppdatert 28. desember 2026',
     // Ansvarlig: endres til organisasjonsnavn når det finnes.
     deler: [
       {
@@ -25,7 +25,7 @@ export const tekst = {
       {
         overskrift: 'Hva vi lagrer',
         tekst:
-          '• Innlogging: e-postadressen din. Når du logger inn med Google, får vi også navnet ditt og en lenke til profilbildet ditt hos Google. Dette lagres av innloggingstjenesten, men vises ikke i appen.\n' +
+          '• Innlogging: e-postadressen din. Når du logger inn med Google, får vi også navnet ditt og en lenke til profilbildet ditt hos Google. Dette lagres av innloggingstjenesten, men vises ikke i appen. Når du logger inn med Apple, får vi bare e-postadressen. Velger du «Skjul e-postadressen min», får vi en anonym adresse fra Apple i stedet for din egen.\n' +
           '• Profil: brukernavnet ditt. Fullt navn og «Om deg» bare hvis du selv fyller det ut.\n' +
           '• Venner: hvem du er venn med, og venneforespørsler.\n' +
           '• Ting: bilder, navn, kategori, størrelse, merke, notater, vilkår, maks lånetid og datoer du har blokkert.\n' +
@@ -53,7 +53,7 @@ export const tekst = {
       {
         overskrift: 'Hvor dataene ligger',
         tekst:
-          'Dataene lagres hos Supabase på servere i EU. Supabase behandler dataene på våre vegne. Google brukes bare til innlogging. Supabase kan føre en teknisk logg (for eksempel IP-adresse) i kort tid for drift og sikkerhet.',
+          'Dataene lagres hos Supabase på servere i EU. Supabase behandler dataene på våre vegne. Google og Apple brukes bare til innlogging. Supabase kan føre en teknisk logg (for eksempel IP-adresse) i kort tid for drift og sikkerhet.',
       },
       {
         overskrift: 'Hvor lenge',
