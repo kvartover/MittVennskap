@@ -19,6 +19,11 @@ Ting vi skal gjøre senere.
 - **«Gis bort» og kanskje «Til salgs»** (langt fram i tid). Egne seksjoner for ting man gir bort eller selger. «Til salgs» bryter med regelen i README om at det ikke skal være betaling mellom brukere, så den må avklares først.
 - **Abonnement**, for eksempel 5 venner gratis og betaling over det. Ikke i første versjon. Detaljene er ikke avklart.
 
+## Trygghet
+- **Hindre misbruk og «shady» bruk.** Appen skal ikke kunne brukes til noe annet enn utlån mellom venner. Bilder må kunne sjekkes (verifisering av bilder). Hvordan er ikke avklart, for eksempel melde fra om bilder eller ting, og/eller automatisk sjekk av bilder. ⚠️ Personvern: automatisk sjekk betyr at bildene sendes til en tjeneste. Den må i så fall ligge i EU og stå i personvernerklæringen.
+- **Hindre bots.** Falske kontoer og automatiserte innlogginger skal ikke slippe inn. Hvordan er ikke avklart.
+- **Ekte venner, ingen popularitet.** Folk skal være trygge på at de er venner med egne venner. Det skal ikke bli en «popularitetsgreie»: ingen kan se andres venner, og det skal ikke vises antall venner eller noen rangering. At venner ikke ser hverandres venner er allerede ordnet i databasen, men det er ikke testet med to kontoer. Henger sammen med «Invitasjonslenke og «ikke søkbar» profil».
+
 ## Ikke avklart
 - **Ansvar ved lån.** Forslaget er at eieren setter vilkår per ting, og at låneren bekrefter dem ved forespørsel. Mulig tekst i vilkårene (fra det gamle prosjektet): avtalen er mellom de to vennene, og appen er ikke ansvarlig for skade, tap eller uenighet.
 
