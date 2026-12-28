@@ -129,7 +129,8 @@ export default function SettingsScreen() {
             value={visNavn}
             onValueChange={setVisNavn}
             trackColor={{ true: t.fill, false: t.border }}
-            thumbColor={visNavn ? t.accent : undefined}
+            // I mørk modus har fill og accent samme farge, så knotten får tekstfargen for å synes.
+            thumbColor={visNavn ? (t.accent === t.fill ? t.text : t.accent) : undefined}
             accessibilityLabel={tekst.innstillinger.visNavn}
           />
         </View>
