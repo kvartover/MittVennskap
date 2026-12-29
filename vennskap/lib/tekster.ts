@@ -25,7 +25,7 @@ export const tekst = {
       {
         overskrift: 'Hva vi lagrer',
         tekst:
-          '• Innlogging: e-postadressen din. Når du logger inn med Google, får vi også navnet ditt og en lenke til profilbildet ditt hos Google. Dette lagres av innloggingstjenesten, men vises ikke i appen. Når du logger inn med Apple, får vi bare e-postadressen. Velger du «Skjul e-postadressen min», får vi en anonym adresse fra Apple i stedet for din egen. Når du logger inn med e-post, får du en engangskode på e-post. Vi bruker ikke passord.\n' +
+          '• Innlogging: e-postadressen din. Når du logger inn med Google, får vi også navnet ditt og en lenke til profilbildet ditt hos Google. Dette lagres av innloggingstjenesten og vises ikke for andre, men navnet foreslås hvis du velger å vise fullt navn. Når du logger inn med Apple, får vi bare e-postadressen. Velger du «Skjul e-postadressen min», får vi en anonym adresse fra Apple i stedet for din egen. Når du logger inn med e-post, får du en engangskode på e-post. Vi bruker ikke passord.\n' +
           '• Profil: brukernavnet ditt. Fullt navn og «Om deg» bare hvis du selv fyller det ut.\n' +
           '• Venner: hvem du er venn med, og venneforespørsler.\n' +
           '• Ting: bilder, navn, kategori, størrelse, merke, notater, vilkår, maks lånetid og datoer du har blokkert.\n' +
