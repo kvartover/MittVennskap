@@ -2,6 +2,34 @@
 
 Nyeste oppføring øverst.
 
+## 2026-12-29 (sen kveld)
+- **Gjort:**
+  - **Testet og virker i Expo Go:**
+    - «Send ny kode» med nedtelling.
+    - Brukernavnsiden: rød tekst om navnet er tatt, og «Tilbake» sletter den tomme kontoen.
+    - Ny «Tilbake» øverst til venstre i e-post- og kodesteget («Bruk en annen e-post» er fjernet).
+  - **Rettet feil med e-postmalen for nye brukere:** Supabase sender malen «Confirm signup» til nye brukere. Den må ha koden (`{{ .Token }}`), ikke lenke. Malen er nå «Velkommen til vennskap – her er koden din». Testet og virker.
+  - **Nytt TestFlight-bygg** er ferdig og sendt til test. Det inneholder ikke versjonslinjen.
+  - **Versjonslinje nederst i Innstillinger** («vennskap 1.0.0 (bygg X)»), med pakken `expo-application`. Kommer med i neste bygg.
+  - **Personvernerklæringen:** Google-navnet «vises ikke for andre, men foreslås hvis du velger å vise fullt navn».
+  - **Ukestatistikk på e-post** (`009_ukestatistikk.sql`, kjørt):
+    - Hver søndag kl. 09 UTC (kl. 10 vinter, kl. 11 sommer) til `hei@mittvennskap.no`. Bare tall, ingen navn.
+    - Bruker `pg_cron` og `pg_net`, og Brevo-nøkkelen `supabase-statistikk` (bare transaksjonell e-post) ligger i Supabase Vault som `brevo_api_key`.
+    - Test-e-post sendt og mottatt.
+  - **Testpakke:** Nytt spørsmål 14, om aldersgruppe (valgfritt).
+  - **Backlog:** Nye punkter «Aldersgrense» (før lansering) og «Forny Brevo-nøkkelen før 29. desember 2027».
+  - Testkontoen `kvartoverhalv` er slettet. `smw` er en ekte testbruker og beholdes.
+- **Status:**
+  - Alt er pushet.
+  - Bygget venter på Apple. Det må legges til den eksterne gruppen med «What to Test» hvis det ikke er gjort.
+  - Ikke testet: den første automatiske søndagsutsendelsen.
+- **Neste:**
+  - Send testpakken til de første 2–3 vennene når bygget er godkjent.
+  - Sjekk om det gamle Supabase-prosjektet finnes (se prosjektlisten i Supabase), og slett det i så fall.
+- **Åpne spørsmål:**
+  - Skal oppstartspåminnelsen også si «skann den nye QR-koden»?
+  - Skal gamle ting med vilkåret «Maks to uker» få maks lånetid 14 dager automatisk (SQL)?
+
 ## 2026-12-29 (kveld)
 - **Gjort:**
   - **Brevo:**
