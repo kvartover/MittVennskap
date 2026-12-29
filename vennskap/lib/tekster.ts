@@ -10,7 +10,7 @@ export const tekst = {
     loginLenke: 'Slik tar vi vare på dataene dine',
     tittel: 'Personvern',
     lukk: 'Lukk',
-    oppdatert: 'Sist oppdatert 28. desember 2026',
+    oppdatert: 'Sist oppdatert 29. desember 2026',
     // Ansvarlig: endres til organisasjonsnavn når det finnes.
     deler: [
       {
@@ -20,7 +20,7 @@ export const tekst = {
       },
       {
         overskrift: 'Hvem er ansvarlig',
-        tekst: 'vennskap er ansvarlig for dataene dine. Spørsmål om personvern sender du til hello@mittvennskap.no.',
+        tekst: 'vennskap er ansvarlig for dataene dine. Spørsmål om personvern sender du til hei@mittvennskap.no.',
       },
       {
         overskrift: 'Hva vi lagrer',
@@ -63,7 +63,7 @@ export const tekst = {
       {
         overskrift: 'Dine rettigheter',
         tekst:
-          'Du kan be om innsyn i, retting av og sletting av opplysningene dine, og få dem utlevert. Mye kan du gjøre selv i appen. Kontoen sletter du under Innstillinger → Slett konto. Ellers skriver du til hello@mittvennskap.no. Mener du at vi bryter reglene, kan du klage til Datatilsynet.',
+          'Du kan be om innsyn i, retting av og sletting av opplysningene dine, og få dem utlevert. Mye kan du gjøre selv i appen. Kontoen sletter du under Innstillinger → Slett konto. Ellers skriver du til hei@mittvennskap.no. Mener du at vi bryter reglene, kan du klage til Datatilsynet.',
       },
       {
         overskrift: 'Aldersgrense',
@@ -81,7 +81,9 @@ export const tekst = {
     epost: 'Fortsett med e-post',
     epostPlassholder: 'din@epost.no',
     sendKode: 'Send meg en kode',
-    kodeSendt: (epost: string) => `Vi har sendt en kode til ${epost}.`,
+    kodeSendt: (epost: string) => `Vi har sendt en kode til ${epost}. Ikke mottatt kode? Sjekk søppelposten eller prøv igjen.`,
+    nyKode: 'Send ny kode',
+    nyKodeOm: (sek: number) => `Send ny kode (${sek})`,
     kodePlassholder: 'kode',
     loggInn: 'Logg inn',
     annenEpost: 'Bruk en annen e-post',

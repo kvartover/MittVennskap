@@ -19,6 +19,9 @@ import { tekst } from '../lib/tekster';
 
 type Metode = 'apple' | 'google' | 'epost';
 
+// Supabase sender uansett ikke ny kode oftere enn ca. hvert minutt.
+const VENT_SEKUNDER = 60;
+
 export default function LoginScreen() {
   const t = useTheme();
   const [laster, setLaster] = useState<Metode | null>(null);
@@ -29,12 +32,21 @@ export default function LoginScreen() {
   const [steg, setSteg] = useState<null | 'epost' | 'kode'>(null);
   const [epost, setEpost] = useState('');
   const [kode, setKode] = useState('');
+  // Sekunder til man kan be om en ny kode.
+  const [nyKodeOm, setNyKodeOm] = useState(0);
   const mork = useColorScheme() === 'dark';
 
   // Apple-innlogging finnes bare på iPhone (og iPad).
   useEffect(() => {
     AppleAuthentication.isAvailableAsync().then(setHarApple).catch(() => setHarApple(false));
   }, []);
+
+  // Teller ned ett sekund om gangen.
+  useEffect(() => {
+    if (nyKodeOm <= 0) return;
+    const id = setTimeout(() => setNyKodeOm((s) => s - 1), 1000);
+    return () => clearTimeout(id);
+  }, [nyKodeOm]);
 
   async function logginn(metode: Metode, handling: () => Promise<void>, feiltekst?: string) {
     if (laster) return;
@@ -60,7 +72,19 @@ export default function LoginScreen() {
       await sendEpostKode(renset);
       setKode('');
       setSteg('kode');
+      setNyKodeOm(VENT_SEKUNDER);
     });
+  }
+
+  async function sendNyKode() {
+    if (laster || nyKodeOm > 0) return;
+    setError(null);
+    setNyKodeOm(VENT_SEKUNDER);
+    try {
+      await sendEpostKode(epost);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : tekst.felles.noeGikkGalt);
+    }
   }
 
   function bekreftKode() {
@@ -200,6 +224,16 @@ export default function LoginScreen() {
               ) : (
                 <Text style={[styles.buttonText, { color: t.onFill }]}>{tekst.login.loggInn}</Text>
               )}
+            </Pressable>
+            <Pressable
+              onPress={sendNyKode}
+              disabled={nyKodeOm > 0}
+              accessibilityRole="button"
+              hitSlop={8}
+            >
+              <Text style={[styles.lenkeKnapp, { color: nyKodeOm > 0 ? t.muted : t.accent }]}>
+                {nyKodeOm > 0 ? tekst.login.nyKodeOm(nyKodeOm) : tekst.login.nyKode}
+              </Text>
             </Pressable>
           </>
         )}
