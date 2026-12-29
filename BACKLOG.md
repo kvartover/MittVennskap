@@ -24,7 +24,7 @@ Ting vi skal gjøre senere.
 ## Trygghet
 - **Hindre misbruk og «shady» bruk.** Appen skal ikke kunne brukes til noe annet enn utlån mellom venner. Bilder må kunne sjekkes (verifisering av bilder). Hvordan er ikke avklart, for eksempel melde fra om bilder eller ting, og/eller automatisk sjekk av bilder. ⚠️ Personvern: automatisk sjekk betyr at bildene sendes til en tjeneste. Den må i så fall ligge i EU og stå i personvernerklæringen.
 - **Hindre bots.** Falske kontoer og automatiserte innlogginger skal ikke slippe inn. Hvordan er ikke avklart.
-- **Ekte venner, ingen popularitet.** Folk skal være trygge på at de er venner med egne venner. Det skal ikke bli en «popularitetsgreie»: ingen kan se andres venner, og det skal ikke vises antall venner eller noen rangering. At venner ikke ser hverandres venner er allerede ordnet i databasen, men det er ikke testet med to kontoer. Henger sammen med «Invitasjonslenke og «ikke søkbar» profil».
+- **Ekte venner, ingen popularitet.** Folk skal være trygge på at de er venner med egne venner. Det skal ikke bli en «popularitetsgreie»: ingen kan se andres venner, og det skal ikke vises antall venner eller noen rangering. At venner ikke ser hverandres venner er ordnet i databasen, og det er testet med tre kontoer 29. desember 2026 (også at man ikke ser profiler, ting, lån eller bilder fra ikke-venner). Henger sammen med «Invitasjonslenke og «ikke søkbar» profil».
 
 ## Ikke avklart
 - **Ansvar ved lån.** Forslaget er at eieren setter vilkår per ting, og at låneren bekrefter dem ved forespørsel. Mulig tekst i vilkårene (fra det gamle prosjektet): avtalen er mellom de to vennene, og appen er ikke ansvarlig for skade, tap eller uenighet.

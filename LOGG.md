@@ -2,6 +2,50 @@
 
 Nyeste oppføring øverst.
 
+## 2026-12-29 (dekker også 27. og 28. desember)
+- **Gjort:**
+  - **Personvernerklæring i appen** (27.12). Oppdatert med Apple-innlogging, e-postinnlogging og Brevo. Kontaktadressen er nå `hei@mittvennskap.no`, og den er sist oppdatert 29. desember 2026.
+  - **Nytt app-ikon** (v-hjerte, offwhite på lavendel). Alle ikonforslagene ligger i `design/ikon-forslag/`.
+  - **TestFlight:**
+    - Apple-utviklerkonto, app-ID `no.mittvennskap.app`, Expo-prosjekt og `eas.json` er satt opp.
+    - Bygg 3 og 4 er lastet opp, og bygg 4 har Apple-innlogging. Det kan ha kommet et bygg 5 til.
+    - Den eksterne gruppen med Sindre venter på Apples godkjenning (Beta App Review).
+  - **Innlogging:**
+    - Logg inn med Apple er testet og virker i TestFlight.
+    - Google-knappen ser ut som Apple-knappen.
+    - **Logg inn med e-postkode** via Brevo, med avsender `hei@mittvennskap.no` og DNS satt opp hos domene.no. Testet og virker, men e-posten havner i søppelpost. Teksten i appen ber brukeren sjekke søppelposten.
+    - «Send ny kode» kan trykkes etter 60 sekunder.
+  - **Brukernavnsiden:** Den viser med rød tekst om navnet er tatt mens man skriver. «Tilbake» sletter den tomme kontoen.
+  - **Innstillinger:**
+    - Bryteren for «vis fullt navn» synes i mørk modus. Testet.
+    - «Slett konto» er flyttet opp, så teksten under ikke kuttes. Testet.
+  - **E-postmaler i Supabase:** Malene for kode og bekreftelse er på norsk i appens stil.
+  - **Testet med tre kontoer i databasen:** Ingen ser andres vennskap eller forespørsler. Ingen ser profiler, ting, lån eller bilder fra noen de ikke er venner med.
+  - **Backlog:**
+    - Nye punkter:
+      - Trygghet: misbruk, bots og ekte venner
+      - Flytte kontoer til `hei@` og organisasjonen
+      - Trekke tilbake Apple-innlogging ved sletting
+      - Eget domene for Google-innloggingen
+      - E-postene på engelsk
+      - Velkomstmelding første gang man logger inn
+      - DPA og sporing i Brevo
+      - Site URL i Supabase
+    - Fjernet: Apple-innlogging og testversjon for venner, som er ferdige.
+  - **Testpakke til testere** (velkomst, 13 spørsmål og en kort personverntekst) er lagret hos Claude. Plan: 2–3 venner som hver sier hvilke venner Hilde skal legge inn. Ingen offentlig lenke.
+- **Status:**
+  - Alt er pushet.
+  - Ikke testet på mobilen: «Send ny kode» med nedtellingen, og brukernavnsiden med live-sjekk og «Tilbake».
+  - Testkontoene `kvartoverhalv` og `smw` finnes fortsatt, og det gjør også en ventende forespørsel fra kvartover til kvartoverhalv.
+- **Neste:**
+  - Godta DPA i Brevo, slå av sporing i Brevo og sjekk Site URL i Supabase.
+  - Test det som gjenstår i Expo Go, og bygg så en ny TestFlight-versjon.
+  - Send testpakken til testerne.
+- **Åpne spørsmål:**
+  - Skal testkontoene slettes nå (det tester også slettingen), eller beholdes til senere testing?
+  - Skal oppstartspåminnelsen også si «skann den nye QR-koden»?
+  - Skal gamle ting med vilkåret «Maks to uker» få maks lånetid 14 dager automatisk (SQL)?
+
 ## 2026-12-22
 - **Gjort:**
   - **Slett konto (GDPR)** (`007_slett_konto.sql`, kjørt). Knappen ligger nederst i Innstillinger og har en «Er du sikker?»-bekreftelse.
