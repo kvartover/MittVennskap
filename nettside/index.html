@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Ingenting hentes utenfra: ingen fonter, ingen sporing. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+  <meta name="referrer" content="no-referrer">
+  <title>vennskap</title>
+  <style>
+    :root {
+      --bg: #F7F5F1; --flate: #FFFFFF; --tekst: #2B2A2E; --dempet: #6B6870;
+      --aksent: #6E5F94; --lys: #ECE7F4; --paa-lys: #2E2840;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141316; --flate: #1E1C21; --tekst: #EEEAF2; --dempet: #A6A1AD;
+        --aksent: #B8ABD6; --lys: #2A2536; --paa-lys: #EEEAF2;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 24px; background: var(--bg); color: var(--tekst);
+      font-family: Nunito, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+    }
+    main {
+      width: 100%; max-width: 420px; background: var(--flate); border-radius: 24px;
+      padding: 40px 28px; text-align: center;
+    }
+    .logo {
+      font-family: 'Palanquin Dark', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+      font-weight: 700; font-size: 44px; line-height: 1.1; color: var(--aksent); margin: 0 0 8px;
+    }
+    .tagline { font-size: 17px; color: var(--dempet); margin: 0; }
+    .bekreftet {
+      display: none; margin: 28px 0 0; padding: 16px 20px; border-radius: 16px;
+      background: var(--lys); color: var(--paa-lys); font-size: 16px; line-height: 1.5;
+    }
+    .bekreftet strong { display: block; font-size: 17px; margin-bottom: 4px; }
+    .liten { font-size: 13px; color: var(--dempet); margin: 28px 0 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 class="logo">vennskap</h1>
+    <p class="tagline">Lån fine ting av vennene dine</p>
+
+    <p class="bekreftet" id="bekreftet">
+      <strong>E-posten din er bekreftet 💜</strong>
+      Du kan gå tilbake til appen nå.
+    </p>
+
+    <p class="liten">Appen er under testing.</p>
+  </main>
+
+  <script>
+    // Kommer man hit fra bekreftelseslenken, står innloggingsdata i adressen (etter #).
+    // Vis bekreftelsen, og fjern dataene fra adressen så de ikke blir liggende i nettleserhistorikken.
+    if (location.hash.length > 1) {
+      if (location.hash.indexOf('access_token') !== -1) {
+        document.getElementById('bekreftet').style.display = 'block';
+      }
+      history.replaceState(null, '', location.pathname);
+    }
+  </script>
+</body>
+</html>

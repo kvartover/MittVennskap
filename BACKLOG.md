@@ -30,9 +30,7 @@ Ting vi skal gjøre senere.
 - **Ansvar ved lån.** Forslaget er at eieren setter vilkår per ting, og at låneren bekrefter dem ved forespørsel. Mulig tekst i vilkårene (fra det gamle prosjektet): avtalen er mellom de to vennene, og appen er ikke ansvarlig for skade, tap eller uenighet.
 
 ## Innlogging og oppsett
-- **Databehandleravtale (DPA) i Brevo.** Brevo behandler e-postadressene til brukerne, og GDPR krever en avtale. Godta den i kontoinnstillingene hos Brevo.
-- **Slå av sporing i Brevo.** Sjekk at Brevo ikke sporer åpning av e-post eller trykk på lenker. ⚠️ Personvern: vi skal ikke spore brukerne.
-- **Site URL i Supabase** (Authentication → URL Configuration). Lenken i bekreftelses-e-posten sender brukeren dit etterpå. Står det `localhost:3000`, havner brukeren på en side som ikke virker.
+- **Vurder ny e-posttjeneste uten sporing.** Brevo sporer åpning og lenketrykk i e-postene, og det kan ikke slås av i gratisplanen (bare for Enterprise). Sporingen er satt til anonym (29.12.2026), og det står i personvernerklæringen. Finn en tjeneste i EU der sporing kan slås av, før lansering. ⚠️ Personvern: vi skal ikke spore brukerne.
 - **Pakkeoppdateringer.** `expo-doctor` foreslår små oppdateringer av `expo`, `react-native` og `expo-secure-store`.
 - **Sårbarheter.** Sjekk hva `npm audit` melder om pakker med sårbarheter.
 - **Gammelt Supabase-prosjekt** med «vennskap-rester». Sjekk det og slett det.

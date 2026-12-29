@@ -53,7 +53,7 @@ export const tekst = {
       {
         overskrift: 'Hvor dataene ligger',
         tekst:
-          'Dataene lagres hos Supabase på servere i EU. Supabase behandler dataene på våre vegne. Google og Apple brukes bare til innlogging. E-postene med innloggingskode sendes via Brevo (Frankrike, EU), som også behandler dataene på våre vegne. Supabase kan føre en teknisk logg (for eksempel IP-adresse) i kort tid for drift og sikkerhet.',
+          'Dataene lagres hos Supabase på servere i EU. Supabase behandler dataene på våre vegne. Google og Apple brukes bare til innlogging. E-postene med innloggingskode sendes via Brevo (Frankrike, EU), som også behandler dataene på våre vegne. Brevo registrerer anonymt om e-posten blir åpnet og om lenker i den blir trykket på. Opplysningene kobles ikke til deg og brukes kun til samlet statistikk. vennskap bruker dem ikke. Supabase kan føre en teknisk logg (for eksempel IP-adresse) i kort tid for drift og sikkerhet.',
       },
       {
         overskrift: 'Hvor lenge',
