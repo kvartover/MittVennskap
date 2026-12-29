@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
   button: { height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
   outline: { borderWidth: 1 },
   personvern: { alignSelf: 'center', paddingVertical: 8, paddingHorizontal: 16 },
-  slettGruppe: { gap: 6, marginTop: 8, alignItems: 'center' },
+  slettGruppe: { gap: 6, marginTop: -16, alignItems: 'center' },
   slettKnapp: { paddingVertical: 8, paddingHorizontal: 16 },
   slettTekst: { fontSize: 15, fontWeight: '600' },
   midt: { textAlign: 'center' },
