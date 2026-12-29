@@ -2,6 +2,30 @@
 
 Nyeste oppføring øverst.
 
+## 2026-12-29 (kveld)
+- **Gjort:**
+  - **Brevo:**
+    - Databehandleravtalen (DPA) er en del av Brevos vilkår, som ble godtatt da kontoen ble laget. Punktet er fjernet fra backloggen.
+    - Sporing kan ikke slås av i gratisplanen. Anonym sporing for transaksjonelle e-poster er slått på (Settings → Automations → Transactional emails → Tracking).
+  - **Personvernerklæringen:** Den sier nå at Brevo registrerer åpning og lenketrykk anonymt, at det bare brukes til samlet statistikk, og at vennskap ikke bruker det.
+  - **Nettside på mittvennskap.no** (`nettside/index.html`, lastet opp til public_html):
+    - Enkel side i appens stil, som viser «E-posten din er bekreftet» når man kommer fra bekreftelseslenken.
+    - Henter ingenting utenfra, og fjerner innloggingsdata fra adressen.
+    - Erstatter den åpne mappeoversikten. Sjekket at siden ligger ute og er lik filen.
+  - **Supabase:** Site URL er endret fra `localhost:3000` til `https://mittvennskap.no`.
+  - **Backlog:** Nytt punkt «Vurder ny e-posttjeneste uten sporing». Fjernet DPA og Site URL, som er ferdige.
+- **Status:**
+  - Alt er pushet.
+  - Ikke testet: bekreftelseslenken hele veien til nettsiden, «Send ny kode» med nedtellingen, og brukernavnsiden med live-sjekk og «Tilbake».
+  - Testkontoene `kvartoverhalv` og `smw` finnes fortsatt.
+- **Neste:**
+  - Test det som gjenstår i Expo Go, gjerne med en ny testkonto via e-post (det tester også bekreftelseslenken).
+  - Bygg ny TestFlight-versjon, og send testpakken til testerne.
+- **Åpne spørsmål:**
+  - Skal testkontoene slettes nå, eller beholdes til senere testing?
+  - Skal oppstartspåminnelsen også si «skann den nye QR-koden»?
+  - Skal gamle ting med vilkåret «Maks to uker» få maks lånetid 14 dager automatisk (SQL)?
+
 ## 2026-12-29 (dekker også 27. og 28. desember)
 - **Gjort:**
   - **Personvernerklæring i appen** (27.12). Oppdatert med Apple-innlogging, e-postinnlogging og Brevo. Kontaktadressen er nå `hei@mittvennskap.no`, og den er sist oppdatert 29. desember 2026.
