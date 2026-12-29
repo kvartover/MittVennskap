@@ -30,8 +30,9 @@ Ting vi skal gjøre senere.
 - **Ansvar ved lån.** Forslaget er at eieren setter vilkår per ting, og at låneren bekrefter dem ved forespørsel. Mulig tekst i vilkårene (fra det gamle prosjektet): avtalen er mellom de to vennene, og appen er ikke ansvarlig for skade, tap eller uenighet.
 
 ## Innlogging og oppsett
-- **Apple-innlogging.** Krever Apple-utviklerkonto (99 USD/år). Venter til vennene skal teste, eller til lansering.
-- **Testversjon for venner.** Expo Go virker bare for utvikleren selv, fordi telefonen og Macen må være logget inn med samme Expo-konto. Venner trenger derfor en ekte testversjon: en development build eller TestFlight. På iPhone krever det Apple-utviklerkonto (henger sammen med Apple-innlogging). For Android kan vi lage en fil som installeres direkte, uten Apple-konto.
+- **Databehandleravtale (DPA) i Brevo.** Brevo behandler e-postadressene til brukerne, og GDPR krever en avtale. Godta den i kontoinnstillingene hos Brevo.
+- **Slå av sporing i Brevo.** Sjekk at Brevo ikke sporer åpning av e-post eller trykk på lenker. ⚠️ Personvern: vi skal ikke spore brukerne.
+- **Site URL i Supabase** (Authentication → URL Configuration). Lenken i bekreftelses-e-posten sender brukeren dit etterpå. Står det `localhost:3000`, havner brukeren på en side som ikke virker.
 - **Pakkeoppdateringer.** `expo-doctor` foreslår små oppdateringer av `expo`, `react-native` og `expo-secure-store`.
 - **Sårbarheter.** Sjekk hva `npm audit` melder om pakker med sårbarheter.
 - **Gammelt Supabase-prosjekt** med «vennskap-rester». Sjekk det og slett det.
