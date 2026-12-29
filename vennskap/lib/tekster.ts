@@ -318,6 +318,8 @@ export const tekst = {
     loggUt: 'Logg ut',
     slettKonto: 'Slett konto',
     slettHjelp: 'Sletter profilen, vennelisten, tingene, bildene og lånene dine for godt. Det kan ikke angres.',
+    versjon: (versjon: string | null, bygg: string | null) =>
+      `vennskap ${versjon ?? '?'}${bygg ? ` (bygg ${bygg})` : ''}`,
     slettSporsmal: 'Slette kontoen?',
     slettBekreft: 'Alt du har lagt inn slettes for godt, også bildene. Det kan ikke angres.',
     slettJa: 'Slett',

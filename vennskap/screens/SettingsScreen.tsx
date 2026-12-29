@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import * as Application from 'expo-application';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { Text, TextInput } from '../components/Tekst';
 import { Personvern } from '../components/Personvern';
@@ -245,6 +246,10 @@ export default function SettingsScreen() {
         </Pressable>
         <Text style={[styles.help, styles.midt, { color: t.muted }]}>{tekst.innstillinger.slettHjelp}</Text>
       </View>
+
+      <Text style={[styles.versjon, { color: t.muted }]}>
+        {tekst.innstillinger.versjon(Application.nativeApplicationVersion, Application.nativeBuildVersion)}
+      </Text>
     </ScrollView>
   );
 }
@@ -279,5 +284,6 @@ const styles = StyleSheet.create({
   slettKnapp: { paddingVertical: 8, paddingHorizontal: 16 },
   slettTekst: { fontSize: 15, fontWeight: '600' },
   midt: { textAlign: 'center' },
+  versjon: { fontSize: 12, textAlign: 'center' },
   buttonText: { fontSize: 16, fontWeight: '600' },
 });
