@@ -104,6 +104,12 @@ export default function LoginScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       style={[styles.container, { backgroundColor: t.bg }]}
     >
+      {/* Tilbake øverst til venstre, så den alltid synes, også med tastaturet oppe. */}
+      {steg !== null && (
+        <Pressable onPress={tilbake} accessibilityRole="button" hitSlop={12} style={styles.tilbake}>
+          <Text style={[styles.tilbakeTekst, { color: t.accent }]}>{tekst.login.tilbake}</Text>
+        </Pressable>
+      )}
       <View style={styles.top}>
         <Text style={[styles.logo, { color: t.accent }]}>vennskap</Text>
         <Text style={[styles.tagline, { color: t.muted }]}>{tekst.login.tagline}</Text>
@@ -238,14 +244,6 @@ export default function LoginScreen() {
           </>
         )}
 
-        {steg !== null && (
-          <Pressable onPress={tilbake} accessibilityRole="button" hitSlop={8}>
-            <Text style={[styles.lenkeKnapp, { color: t.accent }]}>
-              {steg === 'kode' ? tekst.login.annenEpost : tekst.login.tilbake}
-            </Text>
-          </Pressable>
-        )}
-
         {error && <Text style={[styles.error, { color: t.text }]}>{error}</Text>}
 
         <Text style={[styles.small, { color: t.muted }]}>{tekst.login.privat}</Text>
@@ -260,6 +258,8 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, paddingHorizontal: 24, paddingTop: 100, paddingBottom: 96 },
+  tilbake: { position: 'absolute', top: 64, left: 24, zIndex: 1 },
+  tilbakeTekst: { fontSize: 15, fontWeight: '600' },
   top: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
   logo: { fontFamily: logoFont, fontSize: 48, lineHeight: 56 },
   tagline: { fontSize: 16 },

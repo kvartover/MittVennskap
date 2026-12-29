@@ -86,7 +86,6 @@ export const tekst = {
     nyKodeOm: (sek: number) => `Send ny kode (${sek})`,
     kodePlassholder: 'kode',
     loggInn: 'Logg inn',
-    annenEpost: 'Bruk en annen e-post',
     tilbake: 'Tilbake',
     ugyldigEpost: 'Skriv inn en gyldig e-postadresse.',
     feilKode: 'Koden stemmer ikke, eller den er for gammel. Prøv igjen.',
