@@ -94,8 +94,16 @@ export default function ProfileScreen() {
         >
           <Avatar sti={avatar} navn={forbokstav} storrelse={88} />
         </Pressable>
-        <Text style={[styles.name, { color: t.text }]}>{tittel}</Text>
-        {fulltNavn && <Text style={[styles.username, { color: t.muted }]}>@{username}</Text>}
+        {/* Trykk på navnet for å endre det i Innstillinger. */}
+        <Pressable
+          onPress={() => router.push('/innstillinger')}
+          accessibilityRole="button"
+          accessibilityHint={tekst.profil.innstillinger}
+          style={({ pressed }) => [styles.navnKnapp, { opacity: pressed ? 0.6 : 1 }]}
+        >
+          <Text style={[styles.name, { color: t.text }]}>{tittel}</Text>
+          {fulltNavn && <Text style={[styles.username, { color: t.muted }]}>@{username}</Text>}
+        </Pressable>
         {bio && <Text style={[styles.bio, { color: t.text }]}>{bio}</Text>}
         <View style={styles.privateRow}>
           <Ionicons name="lock-closed-outline" size={13} color={t.muted} />
@@ -158,6 +166,7 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  navnKnapp: { alignItems: 'center', gap: 6 },
   ark: { padding: 24, gap: 16 },
   arkTopp: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   arkTittel: { fontSize: 18, fontWeight: '700' },

@@ -3,14 +3,12 @@
 Ting vi skal gjøre senere.
 
 ## Funksjoner
-- **Profilbilde.** Man kan legge til eget profilbilde, som lagres privat, så bare venner ser det. Vil man ikke ha bilde, velger man blant et knippe egendesignede symboler i samme stil som appen (lavendel, dansk, leken). Databasen har allerede et felt for profilbilde (`profiles.avatar_path`) og privat bildelagring.
-- **Invitasjonslenke og «ikke søkbar» profil.** En lenke man kan dele for å legge til venner. ⚠️ Personvern: brukeren kan også velge at profilen ikke skal kunne finnes i søk (bryter i Innstillinger). Da blir man bare venn via lenken. Lenken bør kunne fornyes, eller slutte å virke etter en tid, så den ikke kan misbrukes hvis den spres.
+- **«Ikke søkbar» profil.** Brukeren kan velge at profilen ikke skal kunne finnes i søk (bryter i Innstillinger). Da blir man bare venn via invitasjonslenken eller QR-koden (laget 30.12.2026). ⚠️ Personvern.
 - **Favoritter.** Et hjerte på ting man vil låne senere, med en egen liste.
 - **Søk og filter på Hjem.** Fritekstsøk, størrelse, og «ledig mellom to datoer».
 - **Forleng lån.** Låneren kan be om å forlenge et pågående lån, og eieren godkjenner.
 - **«Ledig fra …»** på utlånte ting, så man ser når den blir ledig igjen.
 - **Passform og tilstand** på tingen, f.eks. «Liten i størrelsen» og «Som ny».
-- **Grønn for «Ledig».** Vurder en dempet salviegrønn farge på merket «Ledig», og behold lavendel ellers.
 - **Sortering «Nærmest» på Utforsk.** ⚠️ Personvern: krever at brukeren oppgir sted. Det må i så fall være valgfritt, bare by eller postnummer (aldri adresse), og bare synlig for venner. For å regne avstand trengs en oversikt over hvor postnumrene ligger.
 - **Engelsk.** Legges til i `vennskap/lib/tekster.ts`. Appen velger språk ut fra telefonens innstilling, trolig med `expo-localization`.
   - **E-postene på engelsk.** Supabase har bare én mal per e-posttype. Appen lagrer brukerens språk (`no`/`en`) på kontoen, og malene viser norsk eller engelsk ut fra det. Test om det også virker i emnefeltet. ⚠️ Personvern: språket er en ekstra opplysning om brukeren og må nevnes i personvernerklæringen.
@@ -24,7 +22,7 @@ Ting vi skal gjøre senere.
 ## Trygghet
 - **Hindre misbruk og «shady» bruk.** Appen skal ikke kunne brukes til noe annet enn utlån mellom venner. Bilder må kunne sjekkes (verifisering av bilder). Hvordan er ikke avklart, for eksempel melde fra om bilder eller ting, og/eller automatisk sjekk av bilder. ⚠️ Personvern: automatisk sjekk betyr at bildene sendes til en tjeneste. Den må i så fall ligge i EU og stå i personvernerklæringen.
 - **Hindre bots.** Falske kontoer og automatiserte innlogginger skal ikke slippe inn. Hvordan er ikke avklart.
-- **Ekte venner, ingen popularitet.** Folk skal være trygge på at de er venner med egne venner. Det skal ikke bli en «popularitetsgreie»: ingen kan se andres venner, og det skal ikke vises antall venner eller noen rangering. At venner ikke ser hverandres venner er ordnet i databasen, og det er testet med tre kontoer 29. desember 2026 (også at man ikke ser profiler, ting, lån eller bilder fra ikke-venner). Henger sammen med «Invitasjonslenke og «ikke søkbar» profil».
+- **Ekte venner, ingen popularitet.** Folk skal være trygge på at de er venner med egne venner. Det skal ikke bli en «popularitetsgreie»: ingen kan se andres venner, og det skal ikke vises antall venner eller noen rangering. At venner ikke ser hverandres venner er ordnet i databasen, og det er testet med tre kontoer 29. desember 2026 (også at man ikke ser profiler, ting, lån eller bilder fra ikke-venner). Henger sammen med «‹Ikke søkbar› profil».
 
 ## Ikke avklart
 - **Ansvar ved lån.** Forslaget er at eieren setter vilkår per ting, og at låneren bekrefter dem ved forespørsel. Mulig tekst i vilkårene (fra det gamle prosjektet): avtalen er mellom de to vennene, og appen er ikke ansvarlig for skade, tap eller uenighet.
