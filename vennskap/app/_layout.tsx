@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts, PalanquinDark_600SemiBold } from '@expo-google-fonts/palanquin-dark';
 import { Nunito_400Regular, Nunito_500Medium, Nunito_600SemiBold, Nunito_700Bold } from '@expo-google-fonts/nunito';
@@ -12,6 +12,7 @@ import { brukLagretUtseende } from '../lib/utseende';
 import LoginScreen from '../screens/LoginScreen';
 import UsernameScreen from '../screens/UsernameScreen';
 import { tekst } from '../lib/tekster';
+import { taVentende, useVentendeInvitasjon } from '../lib/invitasjon';
 
 export default function RootLayout() {
   const t = useTheme();
@@ -48,6 +49,16 @@ export default function RootLayout() {
     if (userId) loadProfile(userId);
   }, [userId]);
 
+  // Åpne en invitasjonslenke når brukeren er logget inn og har brukernavn.
+  const ventende = useVentendeInvitasjon();
+  const klar = fontsLoaded && ready && !!session && !!username;
+  useEffect(() => {
+    if (klar && ventende) {
+      const kode = taVentende();
+      if (kode) router.push(`/invitasjon/${kode}`);
+    }
+  }, [klar, ventende]);
+
   if (!fontsLoaded || !ready || (session && username === undefined)) {
     return <View style={{ flex: 1, backgroundColor: t.bg }} />;
   }
@@ -71,6 +82,19 @@ export default function RootLayout() {
         <Stack.Screen name="ting/[id]" />
         <Stack.Screen name="venn/[id]" />
         <Stack.Screen name="lane/[id]" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="invitasjon/[token]" />
+        <Stack.Screen
+          name="inviter"
+          options={{
+            headerShown: true,
+            title: tekst.invitasjon.tittel,
+            headerBackButtonDisplayMode: 'minimal',
+            headerStyle: { backgroundColor: t.bg },
+            headerTintColor: t.text,
+            headerTitleStyle: { fontFamily: 'Nunito_700Bold' },
+            headerShadowVisible: false,
+          }}
+        />
         <Stack.Screen
           name="rediger/[id]"
           options={{

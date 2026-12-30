@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../components/Tekst';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +10,8 @@ import { logoFont, useTheme } from '../lib/theme';
 import { tekst } from '../lib/tekster';
 import { bildeLenker } from '../lib/bilder';
 import TingRutenett, { type Ting } from '../components/TingRutenett';
+import Avatar from '../components/Avatar';
+import ProfilbildeValg from '../components/ProfilbildeValg';
 
 
 export default function ProfileScreen() {
@@ -20,6 +22,8 @@ export default function ProfileScreen() {
 
   const [fulltNavn, setFulltNavn] = useState<string | null>(null);
   const [bio, setBio] = useState<string | null>(null);
+  const [avatar, setAvatar] = useState<string | null>(null);
+  const [visBilde, setVisBilde] = useState(false);
   const [skap, setSkap] = useState<Ting[]>([]);
   const [utlant, setUtlant] = useState<Ting[]>([]);
   const [antallVenner, setAntallVenner] = useState(0);
@@ -33,7 +37,7 @@ export default function ProfileScreen() {
       if (!userId) return;
       (async () => {
         const [profil, ting, venner, lan, ute] = await Promise.all([
-          supabase.from('profiles').select('display_name, bio').eq('id', userId).single(),
+          supabase.from('profiles').select('display_name, bio, avatar_path').eq('id', userId).single(),
           supabase.from('items').select('id, title, image_paths').eq('owner_id', userId).eq('is_active', true),
           supabase.from('friendships').select('id', { count: 'exact', head: true }).eq('status', 'accepted'),
           supabase.from('loans').select('id', { count: 'exact', head: true }).in('status', ['active', 'returned']),
@@ -41,6 +45,7 @@ export default function ProfileScreen() {
         ]);
         setFulltNavn(profil.data?.display_name ?? null);
         setBio(profil.data?.bio ?? null);
+        setAvatar(profil.data?.avatar_path ?? null);
         setSkap(ting.data ?? []);
         setAntallVenner(venner.count ?? 0);
         setAntallLan(lan.count ?? 0);
@@ -81,9 +86,14 @@ export default function ProfileScreen() {
       </View>
 
       <View style={styles.header}>
-        <View style={[styles.avatar, { backgroundColor: t.accentSoft }]}>
-          <Text style={[styles.avatarText, { color: t.accent }]}>{forbokstav}</Text>
-        </View>
+        <Pressable
+          onPress={() => setVisBilde(true)}
+          accessibilityRole="button"
+          accessibilityLabel={tekst.innstillinger.profilbilde}
+          style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.95 : 1 }] })}
+        >
+          <Avatar sti={avatar} navn={forbokstav} storrelse={88} />
+        </Pressable>
         <Text style={[styles.name, { color: t.text }]}>{tittel}</Text>
         {fulltNavn && <Text style={[styles.username, { color: t.muted }]}>@{username}</Text>}
         {bio && <Text style={[styles.bio, { color: t.text }]}>{bio}</Text>}
@@ -131,11 +141,28 @@ export default function ProfileScreen() {
       ) : (
         <TingRutenett ting={visning} lenker={lenker} utlant={fane === 'skap' ? new Set(utlant.map((x) => x.id)) : undefined} />
       )}
+      <Modal visible={visBilde} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setVisBilde(false)}>
+        <ScrollView style={{ backgroundColor: t.bg }} contentContainerStyle={styles.ark}>
+          <View style={styles.arkTopp}>
+            <Text style={[styles.arkTittel, { color: t.text }]}>{tekst.innstillinger.profilbilde}</Text>
+            <Pressable onPress={() => setVisBilde(false)} accessibilityRole="button" hitSlop={10}>
+              <Text style={[styles.arkFerdig, { color: t.accent }]}>{tekst.profil.ferdig}</Text>
+            </Pressable>
+          </View>
+          <Text style={[styles.small, styles.arkHjelp, { color: t.muted }]}>{tekst.innstillinger.profilbildeHjelp}</Text>
+          <ProfilbildeValg avatar={avatar} onEndret={setAvatar} navn={forbokstav} storrelse={200} sentrert />
+        </ScrollView>
+      </Modal>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  ark: { padding: 24, gap: 16 },
+  arkTopp: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  arkTittel: { fontSize: 18, fontWeight: '700' },
+  arkFerdig: { fontSize: 16, fontWeight: '600' },
+  arkHjelp: { textAlign: 'center' },
   container: { paddingHorizontal: 20, paddingBottom: 32, gap: 22 },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   overskrift: { fontFamily: logoFont, fontWeight: 'normal', fontSize: 28, lineHeight: 40 },

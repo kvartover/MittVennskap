@@ -33,14 +33,13 @@ export default function TingScreen() {
 
         const minTing = data.owner_id === myId;
         let eierNavn = tekst.ting.deg;
-        if (!minTing) {
-          const { data: p } = await supabase
-            .from('profiles')
-            .select('username, display_name')
-            .eq('id', data.owner_id)
-            .maybeSingle();
-          eierNavn = p?.display_name ?? `@${p?.username ?? ''}`;
-        }
+        const { data: p } = await supabase
+          .from('profiles')
+          .select('username, display_name, avatar_path')
+          .eq('id', data.owner_id)
+          .maybeSingle();
+        if (!minTing) eierNavn = p?.display_name ?? `@${p?.username ?? ''}`;
+        const eierAvatar = p?.avatar_path ?? null;
         const [lenker, { data: ute }] = await Promise.all([
           bildeLenker(data.image_paths),
           supabase.rpc('items_lent_now', { p_items: [id] }),
@@ -75,6 +74,7 @@ export default function TingScreen() {
           notater: data.notes,
           vilkar: data.max_days ? [tekst.leggUt.maksTekst(data.max_days), ...data.terms] : data.terms,
           eierNavn,
+          eierAvatar,
           lagtUt: data.created_at,
         });
       })();

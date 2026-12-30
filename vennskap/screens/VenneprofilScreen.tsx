@@ -9,8 +9,9 @@ import { useTheme } from '../lib/theme';
 import { tekst } from '../lib/tekster';
 import { bildeLenker } from '../lib/bilder';
 import TingRutenett, { type Ting } from '../components/TingRutenett';
+import Avatar from '../components/Avatar';
 
-type Profil = { username: string; display_name: string | null; bio: string | null };
+type Profil = { username: string; display_name: string | null; bio: string | null; avatar_path: string | null };
 
 // En venns profil. Tilgangsreglene sørger for at bare venner får se den.
 export default function VenneprofilScreen() {
@@ -27,7 +28,7 @@ export default function VenneprofilScreen() {
     useCallback(() => {
       (async () => {
         const [p, x] = await Promise.all([
-          supabase.from('profiles').select('username, display_name, bio').eq('id', id).maybeSingle(),
+          supabase.from('profiles').select('username, display_name, bio, avatar_path').eq('id', id).maybeSingle(),
           supabase
             .from('items')
             .select('id, title, image_paths')
@@ -83,11 +84,7 @@ export default function VenneprofilScreen() {
       {tilbake}
 
       <View style={styles.header}>
-        <View style={[styles.avatar, { backgroundColor: t.accentSoft }]}>
-          <Text style={[styles.avatarText, { color: t.accent }]}>
-            {navn.replace('@', '').charAt(0).toUpperCase()}
-          </Text>
-        </View>
+        <Avatar sti={profil.avatar_path} navn={navn} storrelse={88} />
         <Text style={[styles.name, { color: t.text }]}>{navn}</Text>
         {profil.display_name && <Text style={[styles.username, { color: t.muted }]}>@{profil.username}</Text>}
         {profil.bio && <Text style={[styles.bio, { color: t.text }]}>{profil.bio}</Text>}

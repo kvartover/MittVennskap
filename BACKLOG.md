@@ -37,7 +37,7 @@ Ting vi skal gjøre senere.
 - **Gammelt Supabase-prosjekt** med «vennskap-rester». Sjekk det og slett det.
 
 ## Før lansering
-- **Aldersgrense.** Brukeren bekrefter «Jeg er over 13 år» (eller grensen vi velger) når kontoen lages. I Norge må man være 13 for selv å samtykke. App Store og Google Play krever også en aldersgrense. ⚠️ Personvern: alderen trenger ikke lagres, bare bekreftelsen.
+- **Aldersgrense: 16 år.** Brukeren bekrefter «Jeg er 16 år eller eldre» når kontoen lages. Det står allerede i personvernerklæringen. 16 er strengere enn grensen for å samtykke selv i Norge (13), så vi trenger aldri samtykke fra foreldre. App Store og Google Play krever også en aldersgrense. ⚠️ Personvern: alderen trenger ikke lagres, bare bekreftelsen.
 - **Personvernerklæring:** den ligger i appen (`personvern` i `vennskap/lib/tekster.ts`). Gjenstår:
   - Bytt «vennskap» som ansvarlig til organisasjonsnavnet når det finnes.
   - Legg den på en offentlig nettside (f.eks. mittvennskap.no/personvern). App Store og Google krever en lenke.

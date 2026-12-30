@@ -7,8 +7,8 @@ const BUCKET = 'images';
 // Gjør bildet mindre og lagrer det på nytt som JPEG før opplasting.
 // Det sparer plass og fart. Ny lagring tar trolig også bort skjult
 // informasjon i bildet (f.eks. GPS-posisjon) – ikke bekreftet ennå.
-async function krymp(uri: string) {
-  const ctx = ImageManipulator.manipulate(uri).resize({ width: 1200 });
+async function krymp(uri: string, bredde = 1200) {
+  const ctx = ImageManipulator.manipulate(uri).resize({ width: bredde });
   const bilde = await ctx.renderAsync();
   const resultat = await bilde.saveAsync({ compress: 0.7, format: SaveFormat.JPEG, base64: true });
   if (!resultat.base64) throw new Error('Kunne ikke lese bildet');
@@ -16,8 +16,8 @@ async function krymp(uri: string) {
 }
 
 // Laster opp bildet privat i brukerens egen mappe. Returnerer stien.
-export async function lastOppBilde(userId: string, uri: string) {
-  const data = await krymp(uri);
+export async function lastOppBilde(userId: string, uri: string, bredde?: number) {
+  const data = await krymp(uri, bredde);
   const sti = `${userId}/${Crypto.randomUUID()}.jpg`;
   const { error } = await supabase.storage.from(BUCKET).upload(sti, data, { contentType: 'image/jpeg' });
   if (error) throw error;

@@ -26,8 +26,9 @@ export default function UsernameScreen({ userId, onDone }: { userId: string; onD
     if (!VALID.test(username)) return;
     let aktuell = true;
     const timer = setTimeout(async () => {
-      const { data } = await supabase.rpc('find_user', { p_username: username });
-      if (aktuell) setTatt((data ?? []).some((p: { id: string }) => p.id !== userId));
+      // Tar også hensyn til gamle brukernavn som holdes av i 30 dager.
+      const { data } = await supabase.rpc('brukernavn_ledig', { p_username: username });
+      if (aktuell) setTatt(data === false);
     }, 400);
     return () => {
       aktuell = false;

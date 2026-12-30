@@ -12,6 +12,9 @@ const light = {
   fill: '#D6CDE6',
   onFill: '#2E2840',
   feil: '#B4635E',
+  // Dempet salviegrønn for merket «Ledig».
+  ledig: '#536C4C',
+  ledigBg: '#E4ECDF',
 };
 
 const dark: typeof light = {
@@ -25,6 +28,8 @@ const dark: typeof light = {
   fill: '#B8ABD6',
   onFill: '#1C1729',
   feil: '#E39A93',
+  ledig: '#A9C4A0',
+  ledigBg: '#232B21',
 };
 
 export type Theme = typeof light;

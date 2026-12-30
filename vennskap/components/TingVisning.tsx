@@ -5,6 +5,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useTheme } from '../lib/theme';
 import { tekst } from '../lib/tekster';
 import BildeKarusell from './BildeKarusell';
+import Avatar from './Avatar';
 
 export type TingData = {
   bilder: string[];
@@ -15,6 +16,7 @@ export type TingData = {
   notater: string | null;
   vilkar: string[];
   eierNavn: string;
+  eierAvatar?: string | null;
   lagtUt?: string;
 };
 
@@ -63,7 +65,7 @@ export default function TingVisning({
               style={[
                 styles.merke,
                 status.ledig
-                  ? { backgroundColor: t.accentSoft, color: t.accent }
+                  ? { backgroundColor: t.ledigBg, color: t.ledig }
                   : { backgroundColor: t.surface, color: t.muted, borderColor: t.border, borderWidth: 1 },
               ]}
             >
@@ -72,11 +74,7 @@ export default function TingVisning({
           )}
           <Text style={[styles.tittel, { color: t.text }]}>{ting.tittel}</Text>
           <View style={styles.eier}>
-            <View style={[styles.avatar, { backgroundColor: t.accentSoft }]}>
-              <Text style={[styles.avatarText, { color: t.accent }]}>
-                {ting.eierNavn.replace('@', '').charAt(0).toUpperCase()}
-              </Text>
-            </View>
+            <Avatar sti={ting.eierAvatar} navn={ting.eierNavn} storrelse={32} />
             <Text style={[styles.eierNavn, { color: t.text }]}>{ting.eierNavn}</Text>
             <Text style={[styles.dempet, { color: t.muted }]}>· {tekst.ting.lagtUt(ting.lagtUt)}</Text>
           </View>

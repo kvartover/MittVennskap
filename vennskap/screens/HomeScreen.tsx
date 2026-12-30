@@ -191,7 +191,7 @@ export default function HomeScreen() {
                   styles.merke,
                   utlant[x.id]
                     ? { backgroundColor: t.surface, color: t.muted }
-                    : { backgroundColor: t.accentSoft, color: t.accent },
+                    : { backgroundColor: t.ledigBg, color: t.ledig },
                 ]}
               >
                 {utlant[x.id]

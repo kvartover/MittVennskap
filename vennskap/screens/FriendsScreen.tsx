@@ -8,6 +8,7 @@ import { supabase } from '../lib/supabase';
 import { useSession } from '../lib/session';
 import { logoFont, useTheme, type Theme } from '../lib/theme';
 import { tekst } from '../lib/tekster';
+import ProfilBilde from '../components/Avatar';
 
 type Vennskap = {
   id: string;
@@ -28,6 +29,7 @@ export default function FriendsScreen() {
 
   const [liste, setListe] = useState<Vennskap[]>([]);
   const [antallTing, setAntallTing] = useState<Record<string, number>>({});
+  const [avatarer, setAvatarer] = useState<Record<string, string | null>>({});
   const [sok, setSok] = useState('');
   const [treff, setTreff] = useState<Treff>(null);
   const [busy, setBusy] = useState(false);
@@ -41,13 +43,14 @@ export default function FriendsScreen() {
     const venneIder = rader.filter((r) => r.status === 'accepted').map((r) => r.other_id);
     if (venneIder.length === 0) {
       setAntallTing({});
+      setAvatarer({});
       return;
     }
-    const { data: ting } = await supabase
-      .from('items')
-      .select('owner_id')
-      .in('owner_id', venneIder)
-      .eq('is_active', true);
+    const [{ data: ting }, { data: profiler }] = await Promise.all([
+      supabase.from('items').select('owner_id').in('owner_id', venneIder).eq('is_active', true),
+      supabase.from('profiles').select('id, avatar_path').in('id', venneIder),
+    ]);
+    setAvatarer(Object.fromEntries((profiler ?? []).map((p) => [p.id, p.avatar_path])));
     const telling: Record<string, number> = {};
     for (const rad of ting ?? []) telling[rad.owner_id] = (telling[rad.owner_id] ?? 0) + 1;
     setAntallTing(telling);
@@ -121,6 +124,18 @@ export default function FriendsScreen() {
     >
       <Text style={[styles.title, { color: t.accent }]}>{tekst.venner.tittel}</Text>
 
+      <Pressable
+        onPress={() => router.push('/inviter')}
+        accessibilityRole="button"
+        style={({ pressed }) => [
+          styles.inviter,
+          { backgroundColor: t.fill, transform: [{ scale: pressed ? 0.96 : 1 }] },
+        ]}
+      >
+        <Ionicons name="qr-code-outline" size={18} color={t.onFill} />
+        <Text style={[styles.inviterTekst, { color: t.onFill }]}>{tekst.venner.inviter}</Text>
+      </Pressable>
+
       <View style={[styles.search, { backgroundColor: t.surface, borderColor: t.border }]}>
         <Ionicons name="search-outline" size={20} color={t.muted} />
         <TextInput
@@ -185,7 +200,7 @@ export default function FriendsScreen() {
               accessibilityHint={tekst.venner.fjern}
               style={({ pressed }) => [styles.friendRow, { opacity: pressed ? 0.7 : 1 }]}
             >
-              <Avatar t={t} navn={visningsnavn(v)} />
+              <ProfilBilde sti={avatarer[v.other_id]} navn={visningsnavn(v)} />
               <View style={styles.flex}>
                 <Text style={[styles.name, { color: t.text }]}>{visningsnavn(v)}</Text>
                 <Text style={[styles.sub, { color: t.muted }]}>
@@ -269,6 +284,15 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
   },
+  inviter: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    height: 48,
+    borderRadius: 24,
+  },
+  inviterTekst: { fontSize: 15, fontWeight: '600' },
   searchInput: { flex: 1, fontSize: 15, height: '100%' },
   section: { gap: 10 },
   h2: { fontSize: 15, fontWeight: '600' },

@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import * as Application from 'expo-application';
+import ProfilbildeValg from '../components/ProfilbildeValg';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { Text, TextInput } from '../components/Tekst';
 import { Personvern } from '../components/Personvern';
 import { supabase } from '../lib/supabase';
 import { signOut, slettKonto } from '../lib/auth';
 import { useSession } from '../lib/session';
+import { usePreventRemove } from 'expo-router';
 import { useTheme } from '../lib/theme';
 import { tekst } from '../lib/tekster';
 import { VALID } from './UsernameScreen';
@@ -23,6 +25,10 @@ export default function SettingsScreen() {
   const [busy, setBusy] = useState(false);
   const [melding, setMelding] = useState<string | null>(null);
   const [utseende, setUtseende] = useState<Utseende>('auto');
+  const [avatar, setAvatar] = useState<string | null>(null);
+  // Det som er lagret, så vi vet om noe er endret.
+  const [fra, setFra] = useState({ username: lagretBrukernavn ?? '', displayName: null as string | null, bio: '' });
+  const [tillatForlat, setTillatForlat] = useState(false);
 
   useEffect(() => {
     hentUtseende().then(setUtseende);
@@ -38,11 +44,13 @@ export default function SettingsScreen() {
     if (!userId) return;
     supabase
       .from('profiles')
-      .select('display_name, bio')
+      .select('display_name, bio, avatar_path')
       .eq('id', userId)
       .single()
       .then(({ data }) => {
         setBio(data?.bio ?? '');
+        setAvatar(data?.avatar_path ?? null);
+        setFra((f) => ({ ...f, displayName: data?.display_name ?? null, bio: data?.bio ?? '' }));
         if (data?.display_name) {
           setVisNavn(true);
           setNavn(data.display_name);
@@ -56,27 +64,69 @@ export default function SettingsScreen() {
   const brukernavnOk = VALID.test(username);
   const navnOk = !visNavn || navn.trim().length > 0;
 
-  async function lagre() {
-    if (!userId) return;
+  const nyttNavn = visNavn ? navn.trim().slice(0, 60) : null;
+  const nyBio = bio.trim().slice(0, 300);
+  const endret = username !== fra.username || nyttNavn !== fra.displayName || nyBio !== fra.bio.trim();
+
+  // Bytte av brukernavn må bekreftes.
+  function bekreftBrukernavn() {
+    return new Promise<boolean>((svar) =>
+      Alert.alert(tekst.innstillinger.endreBrukernavnTittel(username), tekst.innstillinger.endreBrukernavnTekst, [
+        { text: tekst.innstillinger.avbryt, style: 'cancel', onPress: () => svar(false) },
+        { text: tekst.innstillinger.endre, onPress: () => svar(true) },
+      ]),
+    );
+  }
+
+  async function lagre(): Promise<boolean> {
+    if (!userId) return false;
     if (!navnOk) {
       setMelding(tekst.innstillinger.navnMangler);
-      return;
+      return false;
     }
-    if (!brukernavnOk) return;
+    if (!brukernavnOk) return false;
+    if (username !== fra.username && !(await bekreftBrukernavn())) return false;
     setBusy(true);
     setMelding(null);
     const { error } = await supabase
       .from('profiles')
-      .update({ username, display_name: visNavn ? navn.trim().slice(0, 60) : null, bio: bio.trim().slice(0, 300) || null })
+      .update({ username, display_name: nyttNavn, bio: nyBio || null })
       .eq('id', userId);
     setBusy(false);
     if (error) {
       setMelding(error.code === '23505' ? tekst.brukernavn.tatt : tekst.felles.noeGikkGalt);
-      return;
+      return false;
     }
+    setFra({ username, displayName: nyttNavn, bio: nyBio });
     setMelding(tekst.innstillinger.lagret);
     await reloadProfile();
+    return true;
   }
+
+  // Går man tilbake med endringer som ikke er lagret: lagre eller forkaste?
+  // Profilbilde og utseende lagres med en gang og teller ikke med.
+  usePreventRemove(endret && !tillatForlat, ({ repeat }) => {
+    Alert.alert(tekst.innstillinger.ulagretTittel, tekst.innstillinger.ulagretTekst, [
+      { text: tekst.innstillinger.avbryt, style: 'cancel' },
+      {
+        text: tekst.innstillinger.forkast,
+        style: 'destructive',
+        onPress: () => {
+          setTillatForlat(true);
+          repeat();
+        },
+      },
+      {
+        text: tekst.innstillinger.lagre,
+        onPress: async () => {
+          if (await lagre()) {
+            setTillatForlat(true);
+            repeat();
+          }
+        },
+      },
+    ]);
+  });
 
   const [sletter, setSletter] = useState(false);
   const [visPersonvern, setVisPersonvern] = useState(false);
@@ -106,6 +156,12 @@ export default function SettingsScreen() {
       contentContainerStyle={styles.container}
       keyboardShouldPersistTaps="handled"
     >
+      <View style={styles.group}>
+        <Text style={[styles.label, { color: t.text }]}>{tekst.innstillinger.profilbilde}</Text>
+        <Text style={[styles.help, { color: t.muted }]}>{tekst.innstillinger.profilbildeHjelp}</Text>
+        <ProfilbildeValg avatar={avatar} onEndret={setAvatar} navn={visNavn && navn ? navn : username} storrelse={72} />
+      </View>
+
       <View style={styles.group}>
         <Text style={[styles.label, { color: t.text }]}>{tekst.innstillinger.brukernavn}</Text>
         <View style={[styles.inputRow, { backgroundColor: t.surface, borderColor: t.border }]}>

@@ -10,7 +10,7 @@ export const tekst = {
     loginLenke: 'Slik tar vi vare på dataene dine',
     tittel: 'Personvern',
     lukk: 'Lukk',
-    oppdatert: 'Sist oppdatert 29. desember 2026',
+    oppdatert: 'Sist oppdatert 30. desember 2026',
     // Ansvarlig: endres til organisasjonsnavn når det finnes.
     deler: [
       {
@@ -26,8 +26,9 @@ export const tekst = {
         overskrift: 'Hva vi lagrer',
         tekst:
           '• Innlogging: e-postadressen din. Når du logger inn med Google, får vi også navnet ditt og en lenke til profilbildet ditt hos Google. Dette lagres av innloggingstjenesten og vises ikke for andre, men navnet foreslås hvis du velger å vise fullt navn. Når du logger inn med Apple, får vi bare e-postadressen. Velger du «Skjul e-postadressen min», får vi en anonym adresse fra Apple i stedet for din egen. Når du logger inn med e-post, får du en engangskode på e-post. Vi bruker ikke passord.\n' +
-          '• Profil: brukernavnet ditt. Fullt navn og «Om deg» bare hvis du selv fyller det ut.\n' +
-          '• Venner: hvem du er venn med, og venneforespørsler.\n' +
+          '• Profil: brukernavnet ditt. Profilbilde (eget bilde eller symbol), fullt navn og «Om deg» bare hvis du selv legger det inn.\n' +
+          '• Gamle brukernavn: bytter du brukernavn, holder vi av det gamle i 30 dager, så ingen andre kan ta det og utgi seg for å være deg.\n' +
+          '• Venner: hvem du er venn med, venneforespørsler og invitasjonslenken din. Lenken er en tilfeldig kode som slutter å virke etter 7 dager, eller når du lager en ny.\n' +
           '• Ting: bilder, navn, kategori, størrelse, merke, notater, vilkår, maks lånetid og datoer du har blokkert.\n' +
           '• Lån: hvem som låner hva, datoer, meldinger og status.\n' +
           '• På telefonen: innloggingen din og valget av lys eller mørk modus, i telefonens sikre lagring.',
@@ -40,7 +41,8 @@ export const tekst = {
         overskrift: 'Hvem som ser hva',
         tekst:
           '• Alle som er logget inn kan finne deg på brukernavnet ditt i søk. De ser bare brukernavnet.\n' +
-          '• Bare vennene dine ser profilen din, tingene dine og bildene dine.\n' +
+          '• Bare vennene dine ser profilen din (også profilbildet), tingene dine og bildene dine.\n' +
+          '• Den som får invitasjonslenken din, ser brukernavnet ditt og kan sende deg en venneforespørsel. Du bestemmer selv om du vil godta den.\n' +
           '• Bare du og den andre i et lån ser lånet og meldingene.\n' +
           '• Bare du ser datoene du har blokkert. Venner ser bare at dagene er opptatt.\n' +
           '• Bildene er private og vises bare gjennom midlertidige lenker.',
@@ -58,7 +60,7 @@ export const tekst = {
       {
         overskrift: 'Hvor lenge',
         tekst:
-          'Vi lagrer opplysningene så lenge du har konto. Sletter du en ting, slettes den med bildene. Sletter du kontoen, slettes profilen, vennene, tingene, bildene, lånene og meldingene dine med en gang.',
+          'Vi lagrer opplysningene så lenge du har konto. Sletter du en ting, slettes den med bildene. Bytter du profilbilde, slettes det gamle. Gamle brukernavn som holdes av, slettes etter 30 dager. Sletter du kontoen, slettes profilen, profilbildet, vennene, invitasjonslenken, tingene, bildene, lånene og meldingene dine med en gang.',
       },
       {
         overskrift: 'Dine rettigheter',
@@ -179,6 +181,7 @@ export const tekst = {
   },
   profil: {
     tittel: 'min profil',
+    ferdig: 'Ferdig',
     privat: 'Bare vennene dine ser profilen din',
     ting: 'ting i skapet',
     venner: 'venner',
@@ -209,6 +212,22 @@ export const tekst = {
     fjernTekst: 'Dere ser ikke lenger hverandres skap. Dere kan bli venner igjen senere.',
     fjern: 'Fjern',
     avbryt: 'Avbryt',
+    inviter: 'Inviter en venn',
+  },
+  invitasjon: {
+    tittel: 'Inviter en venn',
+    hjelp: 'La vennen din skanne QR-koden, eller send lenken. Når de åpner den, får du en venneforespørsel som du godtar. Lenken er gyldig i 7 dager, eller til du lager en ny.',
+    virkerTil: (dato: string) => `Lenken virker til ${dato}.`,
+    del: 'Del lenken',
+    delTekst: (lenke: string) => `Bli venn med meg på vennskap: ${lenke}`,
+    nyLenke: 'Lag ny lenke',
+    nyLenkeHjelp: '(Den gamle lenken slutter å virke.)',
+    laster: 'Åpner invitasjonen …',
+    sendt: (navn: string) => `Venneforespørsel sendt til @${navn}! Du får se skapet deres når de har sagt ja.`,
+    finnes: (navn: string) => `Du og @${navn} er allerede venner, eller en forespørsel venter.`,
+    egen: 'Dette er din egen invitasjon. Send den til en venn!',
+    ugyldig: 'Lenken virker ikke lenger. Be om en ny.',
+    tilVenner: 'Til venner',
   },
   leggUt: {
     tittel: 'legg ut noe fint',
@@ -302,12 +321,23 @@ export const tekst = {
   },
   innstillinger: {
     tittel: 'Innstillinger',
+    profilbilde: 'Profilbilde',
+    profilbildeHjelp: 'Bare vennene dine ser det.',
+    velgBilde: 'Ta eller velg bilde',
+    ellerSymbol: 'Eller velg et symbol:',
+    fjernBilde: 'Fjern profilbilde',
     brukernavn: 'Brukernavn',
     brukernavnHjelp: '3–30 tegn: små bokstaver, tall, _ og punktum.',
     visNavn: 'Vis fullt navn til venner',
     visNavnHjelp: 'Bare vennene dine ser det. Andre ser bare brukernavnet.',
     navn: 'For- og etternavn',
     navnMangler: 'Skriv inn navnet ditt, eller slå av «Vis fullt navn».',
+    endreBrukernavnTittel: (navn: string) => `Endre brukernavn til @${navn}?`,
+    endreBrukernavnTekst: 'Vennene dine finner deg på det nye navnet. Det gamle holdes av for deg i 30 dager, så ingen andre kan ta det.',
+    endre: 'Endre',
+    ulagretTittel: 'Vil du lagre endringene?',
+    ulagretTekst: 'Du har endringer som ikke er lagret.',
+    forkast: 'Forkast endringer',
     bio: 'Om deg',
     bioHjelp: 'Noen linjer om deg selv, eller hva du gjerne låner ut. Bare vennene dine ser det.',
     bioPlassholder: 'F.eks. Elsker vintage og har mange kjoler i str. M',
