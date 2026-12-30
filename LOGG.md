@@ -2,6 +2,46 @@
 
 Nyeste oppføring øverst.
 
+## 2026-12-30
+- **Gjort:**
+  - **Nye prosjekter (ikke vennskap):** Laget de private repoene `Korner` (Kōrner, et produkt) og `Appening` (app-idé) på GitHub, med standardoppsett (CLAUDE.md, README, LOGG, BACKLOG). Installerte GitHub-verktøyet `gh` i `~/.local/bin`.
+  - **TestFlight:** Bygget fra 29.12 er godkjent av Apple.
+  - **Invitasjonslenke og QR-kode** (`010_invitasjon.sql`, kjørt):
+    - «Inviter en venn» øverst på «venner», med QR-kode, «Del lenken» og «Lag ny lenke».
+    - Lenken går til `mittvennskap.no/v/` (nettsiden `nettside/v/index.html`, lastet opp), som åpner appen.
+    - Den som åpner lenken, sender en venneforespørsel som eieren godtar. Lenken er gyldig i 7 dager.
+    - Nye pakker: `react-native-qrcode-svg` og `react-native-svg`.
+    - Å åpne en lenke kan bare testes i en TestFlight-versjon.
+  - **Profilbilde og 7 symboler** (`011_profilbilde.sql`, kjørt). Kan endres i Innstillinger og ved å trykke på profilbildet på profilen, og lagres med en gang. Bildet er privat (bare venner), og gammelt bilde slettes. Støvel-symbolet er tatt ut av utvalget, men tegningen er beholdt.
+  - **Brukernavn:**
+    - Gamle brukernavn holdes av i 30 dager (`012_brukernavn_holdes_av.sql`, kjørt).
+    - Bytte av brukernavn må bekreftes.
+    - «Lagre / Forkast endringer» når man går tilbake fra Innstillinger med ulagrede endringer.
+    - Testet og virker.
+  - **Design:**
+    - Salviegrønn «Ledig». Utlånt beholdes grå.
+    - Tydeligere kalender: opptatte dager er gjennomstreket, og med maks lånetid vises dagene man kan velge.
+    - Egne bekreftelser med v-hjertet fra app-ikonet for lån og legg ut (`Kvittering.tsx`, `VHjerte.tsx`).
+    - +-knappen står lenger ned.
+    - Trykk på eget navn på profilen åpner Innstillinger.
+  - **Personvernerklæringen:** Oppdatert med profilbilde, invitasjonslenke og brukernavn som holdes av (sist oppdatert 30.12.2026).
+  - **Backlog:**
+    - Aldersgrense satt til 16 år (som i personvernerklæringen).
+    - Nytt punkt: velg størrelse på rutene i feeden.
+    - Fjernet: profilbilde og grønn «Ledig».
+    - Invitasjonspunktet er kortet ned til «‹Ikke søkbar› profil».
+- **Status:**
+  - Alt er pushet. Endringene er sett i Expo Go og ser bra ut.
+  - Ikke testet: å åpne invitasjonslenken (krever nytt TestFlight-bygg).
+  - Testerne er ikke invitert ennå. Testpakken ligger klar hos Claude.
+- **Neste:**
+  - Bygg ny TestFlight-versjon, med invitasjon, profilbilde, versjonslinje og alt fra i dag. Test invitasjonslenken med smw.
+  - Send testpakken til de første 2–3 vennene.
+  - Sjekk om det gamle Supabase-prosjektet finnes.
+- **Åpne spørsmål:**
+  - Skal oppstartspåminnelsen også si «skann den nye QR-koden»?
+  - Skal gamle ting med vilkåret «Maks to uker» få maks lånetid 14 dager automatisk (SQL)?
+
 ## 2026-12-29 (sen kveld)
 - **Gjort:**
   - **Testet og virker i Expo Go:**
