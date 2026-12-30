@@ -117,5 +117,6 @@ const styles = StyleSheet.create({
   label: { alignItems: 'center' },
   labelTekst: { fontSize: 10, fontWeight: '500' },
   strek: { width: 16, height: 2, borderRadius: 1, marginTop: 3 },
-  plus: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  // Flyttet litt ned, så den står midt i fanelinjen (den har ikke navn under seg som de andre).
+  plus: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', transform: [{ translateY: 8 }] },
 });

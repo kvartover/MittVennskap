@@ -96,6 +96,11 @@ export default function Kalender({
           const ende = d === start || d === slutt;
           const mellom = !!start && !!slutt && d > start && d < slutt;
           const forLangt = !!sisteDag && d > sisteDag;
+          const opptattDag = erOpptatt(d);
+          // Etter valgt første dag med maks lånetid: dagene man kan velge som siste dag.
+          const iVindu =
+            !!sisteDag && !!start && ok && d > start && d <= sisteDag &&
+            !opptatt.some((p) => p.start <= d && p.end >= start);
           return (
             <View key={d} style={styles.rute}>
               <Pressable
@@ -106,9 +111,9 @@ export default function Kalender({
                 accessibilityState={{ disabled: !ok, selected: ende || mellom }}
                 style={({ pressed }) => [
                   styles.dag,
-                  mellom && { backgroundColor: t.accentSoft },
+                  (mellom || iVindu) && { backgroundColor: t.accentSoft },
                   ende && { backgroundColor: t.fill },
-                  erOpptatt(d) && { backgroundColor: t.border },
+                  opptattDag && { backgroundColor: t.border },
                   { transform: [{ scale: pressed ? 0.9 : 1 }] },
                 ]}
               >
@@ -118,6 +123,7 @@ export default function Kalender({
                     { color: ende ? t.onFill : ok ? t.text : t.muted },
                     (!ok || forLangt) && styles.utilgjengelig,
                     d === iDag && styles.idag,
+                    (opptattDag || forLangt) && styles.streket,
                   ]}
                 >
                   {fraDato(d).getDate()}
@@ -140,7 +146,8 @@ const styles = StyleSheet.create({
   rutenett: { flexDirection: 'row', flexWrap: 'wrap' },
   rute: { width: `${100 / 7}%`, aspectRatio: 1, padding: 2 },
   dag: { flex: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  dagTekst: { fontSize: 15, fontWeight: '500' },
-  utilgjengelig: { opacity: 0.45 },
+  dagTekst: { fontSize: 15, fontWeight: '600' },
+  utilgjengelig: { opacity: 0.35 },
+  streket: { textDecorationLine: 'line-through' },
   idag: { textDecorationLine: 'underline' },
 });

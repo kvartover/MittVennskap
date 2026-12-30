@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../components/Tekst';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,8 +8,9 @@ import { supabase } from '../lib/supabase';
 import { useTheme } from '../lib/theme';
 import { tekst } from '../lib/tekster';
 import { bildeLenker } from '../lib/bilder';
-import { antallDager, kortDato } from '../lib/datoer';
+import { antallDager, fraDato, kortDato, tilDato } from '../lib/datoer';
 import Kalender from '../components/Kalender';
+import Kvittering from '../components/Kvittering';
 
 type Info = { maks: number | null; tittel: string; storrelse: string | null; vilkar: string[]; bilde?: string; eier: string };
 
@@ -26,6 +27,7 @@ export default function LanForesporselScreen() {
   const [godtar, setGodtar] = useState(false);
   const [busy, setBusy] = useState(false);
   const [feil, setFeil] = useState<string | null>(null);
+  const [sendt, setSendt] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -78,15 +80,35 @@ export default function LanForesporselScreen() {
       );
       return;
     }
-    Alert.alert(tekst.lan.sendt);
-    router.back();
+    setSendt(true);
   }
+
+  // Siste dag man kan velge, når første dag er valgt og tingen har maks lånetid.
+  const senest =
+    start && !slutt && info?.maks
+      ? (() => {
+          const s = fraDato(start);
+          return kortDato(tilDato(new Date(s.getFullYear(), s.getMonth(), s.getDate() + info.maks - 1)));
+        })()
+      : null;
 
   if (!info) {
     return (
       <View style={[styles.senter, { backgroundColor: t.bg }]}>
         <ActivityIndicator color={t.muted} />
       </View>
+    );
+  }
+
+  // Bekreftelse etter sending, i appens stil.
+  if (sendt) {
+    return (
+      <Kvittering
+        tittel={tekst.lan.sendtTittel}
+        tekst={tekst.lan.sendtTekst(info.eier)}
+        knapp={tekst.lan.sendtOk}
+        onKnapp={() => router.back()}
+      />
     );
   }
 
@@ -173,7 +195,9 @@ export default function LanForesporselScreen() {
             {start && slutt
               ? tekst.lan.dager(antallDager(start, slutt))
               : start
-                ? tekst.lan.velgSlutt
+                ? senest
+                  ? tekst.lan.velgSluttSenest(senest)
+                  : tekst.lan.velgSlutt
                 : info.maks
                   ? tekst.lan.maks(info.maks)
                   : opptatt.length > 0

@@ -13,6 +13,7 @@ import { bildeLenker, lastOppBilde, slettBilder } from '../lib/bilder';
 import TingVisning from '../components/TingVisning';
 import Kalender from '../components/Kalender';
 import { periode } from '../lib/datoer';
+import Kvittering from '../components/Kvittering';
 
 const MAKS_BILDER = 6;
 const KATEGORIER = ['klaer', 'sko', 'accessories', 'annet'] as const;
@@ -49,6 +50,7 @@ export default function LeggUtScreen({ redigerId }: { redigerId?: string }) {
   const [busy, setBusy] = useState(false);
   const [feil, setFeil] = useState<string | null>(null);
   const [manglerTittel, setManglerTittel] = useState(false);
+  const [lagtUt, setLagtUt] = useState<{ blokkFeil: boolean } | null>(null);
   const scrollRef = useRef<ScrollViewInstance>(null);
 
   // Ved redigering: hent tingen og fyll inn feltene.
@@ -207,8 +209,7 @@ export default function LeggUtScreen({ redigerId }: { redigerId?: string }) {
         router.back();
       } else {
         nullstill();
-        Alert.alert(tekst.leggUt.delt, blokkFeil ? tekst.leggUt.blokkFeil : undefined);
-        router.navigate('/profil');
+        setLagtUt({ blokkFeil });
       }
     } catch {
       setForhand(false);
@@ -221,6 +222,23 @@ export default function LeggUtScreen({ redigerId }: { redigerId?: string }) {
   }
 
   const alleVilkar = [...tekst.leggUt.standardVilkar, ...egneVilkar];
+
+  // Bekreftelse etter at tingen er lagt ut.
+  if (lagtUt) {
+    return (
+      <Kvittering
+        tittel={tekst.leggUt.deltTittel}
+        tekst={lagtUt.blokkFeil ? `${tekst.leggUt.deltTekst} ${tekst.leggUt.blokkFeil}` : tekst.leggUt.deltTekst}
+        knapp={tekst.leggUt.seISkapet}
+        onKnapp={() => {
+          setLagtUt(null);
+          router.navigate('/profil');
+        }}
+        ekstraKnapp={tekst.leggUt.leggUtMer}
+        onEkstraKnapp={() => setLagtUt(null)}
+      />
+    );
+  }
 
   return (
     <KeyboardAvoidingView

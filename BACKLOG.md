@@ -5,6 +5,7 @@ Ting vi skal gjøre senere.
 ## Funksjoner
 - **«Ikke søkbar» profil.** Brukeren kan velge at profilen ikke skal kunne finnes i søk (bryter i Innstillinger). Da blir man bare venn via invitasjonslenken eller QR-koden (laget 30.12.2026). ⚠️ Personvern.
 - **Favoritter.** Et hjerte på ting man vil låne senere, med en egen liste.
+- **Velg størrelse på rutene på «vennskap» (feeden).** Brukeren kan bytte mellom større og mindre ruter. To ruter i bredden er standard. Valget lagres på telefonen og huskes til neste gang.
 - **Søk og filter på Hjem.** Fritekstsøk, størrelse, og «ledig mellom to datoer».
 - **Forleng lån.** Låneren kan be om å forlenge et pågående lån, og eieren godkjenner.
 - **«Ledig fra …»** på utlånte ting, så man ser når den blir ledig igjen.
