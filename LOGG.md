@@ -2,6 +2,21 @@
 
 Nyeste oppføring øverst.
 
+## 2026-12-30 (kveld)
+- **Gjort:**
+  - **TestFlight bygg 6** er bygget av Claude (EAS, ferdig kl. 16.03) og sendt til App Store Connect. Det inneholder alt fra i dag: invitasjonslenke og QR-kode, profilbilde, versjonslinje, kalender, bekreftelser og mer.
+  - `eas.json` har fått app-ID-en (`ascAppId` 6853114900), så innsending virker også uten spørsmål i Terminal.
+- **Status:**
+  - Alt er pushet.
+  - Bygg 6 behandles hos Apple. Det må legges til den eksterne gruppen, med «What to Test».
+- **Neste:**
+  - Legg bygg 6 til den eksterne gruppen, og test invitasjonslenken med smw.
+  - Send testpakken til de første 2–3 vennene.
+  - Sjekk om det gamle Supabase-prosjektet finnes.
+- **Åpne spørsmål:**
+  - Skal oppstartspåminnelsen også si «skann den nye QR-koden»?
+  - Skal gamle ting med vilkåret «Maks to uker» få maks lånetid 14 dager automatisk (SQL)?
+
 ## 2026-12-30
 - **Gjort:**
   - **Nye prosjekter (ikke vennskap):** Laget de private repoene `Korner` (Kōrner, et produkt) og `Appening` (app-idé) på GitHub, med standardoppsett (CLAUDE.md, README, LOGG, BACKLOG). Installerte GitHub-verktøyet `gh` i `~/.local/bin`.
