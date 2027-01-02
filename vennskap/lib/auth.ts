@@ -57,9 +57,22 @@ export async function signInWithApple() {
 }
 
 // Logg inn med engangskode på e-post (ingen passord). Steg 1: send koden.
+// Supabase sender bare én kode per minutt til samme e-post. Da teller appen ned i stedet for å vise feil.
+export class VentMedKode extends Error {
+  constructor(public sekunder: number) {
+    super('vent');
+  }
+}
+
 export async function sendEpostKode(epost: string) {
   const { error } = await supabase.auth.signInWithOtp({ email: epost, options: { shouldCreateUser: true } });
-  if (error) throw error;
+  if (error) {
+    if (error.status === 429 || error.code === 'over_email_send_rate_limit') {
+      const sek = Number(error.message.match(/(\d+) seconds?/)?.[1]);
+      throw new VentMedKode(sek > 0 ? sek : 60);
+    }
+    throw error;
+  }
 }
 
 // Steg 2: sjekk koden brukeren skrev inn.

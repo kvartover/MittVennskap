@@ -11,6 +11,7 @@ import { SessionContext } from '../lib/session';
 import { brukLagretUtseende } from '../lib/utseende';
 import LoginScreen from '../screens/LoginScreen';
 import UsernameScreen from '../screens/UsernameScreen';
+import Kvittering from '../components/Kvittering';
 import { tekst } from '../lib/tekster';
 import { taVentende, useVentendeInvitasjon } from '../lib/invitasjon';
 
@@ -27,6 +28,8 @@ export default function RootLayout() {
   const [ready, setReady] = useState(false);
   // undefined = ikke hentet ennå, null = ikke valgt
   const [username, setUsername] = useState<string | null | undefined>(undefined);
+  // Velkomstmelding rett etter at en ny bruker har valgt brukernavn. Vises én gang, ingenting lagres.
+  const [velkommen, setVelkommen] = useState(false);
 
   useEffect(() => {
     Promise.all([supabase.auth.getSession(), brukLagretUtseende().catch(() => {})]).then(([{ data }]) => {
@@ -51,7 +54,7 @@ export default function RootLayout() {
 
   // Åpne en invitasjonslenke når brukeren er logget inn og har brukernavn.
   const ventende = useVentendeInvitasjon();
-  const klar = fontsLoaded && ready && !!session && !!username;
+  const klar = fontsLoaded && ready && !!session && !!username && !velkommen;
   useEffect(() => {
     if (klar && ventende) {
       const kode = taVentende();
@@ -73,7 +76,24 @@ export default function RootLayout() {
   if (!session) {
     innhold = <LoginScreen />;
   } else if (!username) {
-    innhold = <UsernameScreen userId={session.user.id} onDone={reloadProfile} />;
+    innhold = (
+      <UsernameScreen
+        userId={session.user.id}
+        onDone={async () => {
+          setVelkommen(true);
+          await reloadProfile();
+        }}
+      />
+    );
+  } else if (velkommen) {
+    innhold = (
+      <Kvittering
+        tittel={tekst.velkommen.tittel}
+        tekst={tekst.velkommen.tekst}
+        knapp={tekst.velkommen.knapp}
+        onKnapp={() => setVelkommen(false)}
+      />
+    );
   } else {
     innhold = (
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.bg } }}>

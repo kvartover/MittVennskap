@@ -16,7 +16,7 @@ Ting vi skal gjøre senere.
 - **Push-varsler på telefonen.** Varsel på låseskjermen ved venneforespørsel, låneforespørsel, godkjent lån, «levert tilbake» og påminnelse om retur (se README). Krever ekte testversjon (ikke Expo Go). ⚠️ Personvern: vi må lagre en varslingsnøkkel per telefon, og den må slettes ved utlogging og sletting av konto. Varslene bør ikke vise detaljer på låseskjermen uten at brukeren vil.
 - **Vennegrupper** (kanskje). I første versjon ser alle venner alt.
 - **«Gis bort» og kanskje «Til salgs»** (langt fram i tid). Egne seksjoner for ting man gir bort eller selger. «Til salgs» bryter med regelen i README om at det ikke skal være betaling mellom brukere, så den må avklares først.
-- **Velkomstmelding første gang man logger inn.** Forteller kort om abonnementsløsningen: hva som er gratis, hva som koster og hvor mye. Henger sammen med «Abonnement» under, men kan komme før, f.eks. med «appen er gratis nå».
+- **Se over teksten i velkomstmeldingen før testing.** Meldingen vises etter at en ny bruker har valgt brukernavn (laget 2.1.2027). Teksten ligger under `velkommen` i `vennskap/lib/tekster.ts`. Senere kan den også fortelle om abonnementet (se under).
 - **Abonnement**, for eksempel 5 venner gratis og betaling over det. Ikke i første versjon. Detaljene er ikke avklart.
   - **Belønning til testere.** Takk for hjelpen, f.eks. gratis abonnement. Ikke avklart hvor lenge (en periode eller «livet ut»). Skal også stå i testpakken.
 

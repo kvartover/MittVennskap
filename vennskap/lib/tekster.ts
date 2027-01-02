@@ -90,9 +90,18 @@ export const tekst = {
     loggInn: 'Logg inn',
     tilbake: 'Tilbake',
     ugyldigEpost: 'Skriv inn en gyldig e-postadresse.',
-    feilKode: 'Koden stemmer ikke, eller den er for gammel. Prøv igjen.',
+    feilKode: 'Koden stemmer ikke, eller den er utløpt. Prøv igjen.',
+    sendKodeOm: (sek: number) => `Send kode (${sek})`,
     privat: 'Profilen din er privat. Bare vennene dine ser den.',
     ingenKode: 'Fikk ikke innloggingskode tilbake',
+  },
+  velkommen: {
+    tittel: 'Velkommen til vennskap!',
+    tekst:
+      'Her kan du låne ut klesskapet ditt til vennene dine, og du av dem.\n\n' +
+      'Akkurat nå er hele appen gratis, og du har tilgang til all funksjonalitet.\n\n' +
+      'Takk for at du er med! 💜',
+    knapp: 'Kom i gang',
   },
   brukernavn: {
     tittel: 'Velg et brukernavn',

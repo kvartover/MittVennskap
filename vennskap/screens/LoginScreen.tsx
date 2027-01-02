@@ -13,7 +13,7 @@ import {
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { Text, TextInput } from '../components/Tekst';
 import { Personvern } from '../components/Personvern';
-import { bekreftEpostKode, sendEpostKode, signInWithApple, signInWithGoogle } from '../lib/auth';
+import { bekreftEpostKode, sendEpostKode, signInWithApple, signInWithGoogle, VentMedKode } from '../lib/auth';
 import { logoFont, useTheme } from '../lib/theme';
 import { tekst } from '../lib/tekster';
 
@@ -21,6 +21,8 @@ type Metode = 'apple' | 'google' | 'epost';
 
 // Supabase sender uansett ikke ny kode oftere enn ca. hvert minutt.
 const VENT_SEKUNDER = 60;
+// Koden fra Supabase har 8 siffer (Authentication → Email → «Email OTP Length»).
+const KODE_LENGDE = 8;
 
 export default function LoginScreen() {
   const t = useTheme();
@@ -34,6 +36,8 @@ export default function LoginScreen() {
   const [kode, setKode] = useState('');
   // Sekunder til man kan be om en ny kode.
   const [nyKodeOm, setNyKodeOm] = useState(0);
+  // E-posten siste kode ble sendt til. Nedtellingen gjelder bare den.
+  const [sendtTil, setSendtTil] = useState('');
   const mork = useColorScheme() === 'dark';
 
   // Apple-innlogging finnes bare på iPhone (og iPad).
@@ -68,10 +72,19 @@ export default function LoginScreen() {
       return;
     }
     setEpost(renset);
+    if (renset === sendtTil && nyKodeOm > 0) return;
     logginn('epost', async () => {
-      await sendEpostKode(renset);
+      try {
+        await sendEpostKode(renset);
+      } catch (e) {
+        if (!(e instanceof VentMedKode)) throw e;
+        setSendtTil(renset);
+        setNyKodeOm(e.sekunder);
+        return;
+      }
       setKode('');
       setSteg('kode');
+      setSendtTil(renset);
       setNyKodeOm(VENT_SEKUNDER);
     });
   }
@@ -83,13 +96,17 @@ export default function LoginScreen() {
     try {
       await sendEpostKode(epost);
     } catch (e) {
-      setError(e instanceof Error ? e.message : tekst.felles.noeGikkGalt);
+      if (e instanceof VentMedKode) setNyKodeOm(e.sekunder);
+      else setError(e instanceof Error ? e.message : tekst.felles.noeGikkGalt);
     }
   }
 
   function bekreftKode() {
     logginn('epost', () => bekreftEpostKode(epost, kode.trim()), tekst.login.feilKode);
   }
+
+  // Samme e-post som nettopp fikk en kode: vent til minuttet er gått.
+  const venter = nyKodeOm > 0 && epost.trim().toLowerCase() === sendtTil;
 
   function tilbake() {
     setError(null);
@@ -183,16 +200,20 @@ export default function LoginScreen() {
             </View>
             <Pressable
               onPress={sendKode}
+              disabled={venter}
               accessibilityRole="button"
               style={({ pressed }) => [
                 styles.button,
                 { backgroundColor: t.fill, transform: [{ scale: pressed ? 0.96 : 1 }] },
+                venter && styles.dempet,
               ]}
             >
               {laster ? (
                 <ActivityIndicator color={t.onFill} />
               ) : (
-                <Text style={[styles.buttonText, { color: t.onFill }]}>{tekst.login.sendKode}</Text>
+                <Text style={[styles.buttonText, { color: t.onFill }]}>
+                  {venter ? tekst.login.sendKodeOm(nyKodeOm) : tekst.login.sendKode}
+                </Text>
               )}
             </Pressable>
           </>
@@ -210,19 +231,19 @@ export default function LoginScreen() {
                 keyboardType="number-pad"
                 textContentType="oneTimeCode"
                 autoComplete="one-time-code"
-                maxLength={10}
+                maxLength={KODE_LENGDE}
                 autoFocus
                 style={[styles.input, styles.kode, { color: t.text }]}
               />
             </View>
             <Pressable
               onPress={bekreftKode}
-              disabled={kode.length < 6}
+              disabled={kode.length < KODE_LENGDE}
               accessibilityRole="button"
               style={({ pressed }) => [
                 styles.button,
                 { backgroundColor: t.fill, transform: [{ scale: pressed ? 0.96 : 1 }] },
-                kode.length < 6 && styles.dempet,
+                kode.length < KODE_LENGDE && styles.dempet,
               ]}
             >
               {laster ? (
@@ -244,7 +265,7 @@ export default function LoginScreen() {
           </>
         )}
 
-        {error && <Text style={[styles.error, { color: t.text }]}>{error}</Text>}
+        {error && <Text style={[styles.error, { color: t.feil }]}>{error}</Text>}
 
         <Text style={[styles.small, { color: t.muted }]}>{tekst.login.privat}</Text>
         <Pressable onPress={() => setVisPersonvern(true)} accessibilityRole="link" hitSlop={8}>
