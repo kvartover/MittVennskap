@@ -78,16 +78,29 @@ export default function FriendsScreen() {
     setTreff(funnet ? { id: funnet.id, username: funnet.username } : 'ingen');
   }
 
-  async function utfor(handling: PromiseLike<{ error: unknown }>) {
+  async function utfor(handling: PromiseLike<{ error: { message?: string } | null }>) {
     setBusy(true);
     const { error } = await handling;
     setBusy(false);
-    if (error) Alert.alert(tekst.felles.noeGikkGalt);
+    if (error?.message === 'aktivt_lan') Alert.alert(tekst.venner.aktivtLanTittel, tekst.venner.aktivtLanTekst);
+    else if (error) Alert.alert(tekst.felles.noeGikkGalt);
     await hent();
+    return !error;
   }
 
-  const sendForesporsel = (id: string) => utfor(supabase.from('friendships').insert({ addressee_id: id }));
+  function tomSok() {
+    setSok('');
+    setTreff(null);
+  }
+
+  // Fra søket: tøm søket etterpå, så personen bare vises i listen under.
+  const sendForesporsel = async (id: string) => {
+    if (await utfor(supabase.from('friendships').insert({ addressee_id: id }))) tomSok();
+  };
   const godta = (id: string) => utfor(supabase.from('friendships').update({ status: 'accepted' }).eq('id', id));
+  const godtaFraSok = async (id: string) => {
+    if (await godta(id)) tomSok();
+  };
   const slett = (id: string) => utfor(supabase.from('friendships').delete().eq('id', id));
 
   function fjernVenn(v: Vennskap) {
@@ -109,9 +122,9 @@ export default function FriendsScreen() {
     if (finnes?.status === 'accepted')
       return <Text style={[styles.status, { color: t.muted }]}>{tekst.venner.alleredeVenner}</Text>;
     if (finnes && !finnes.incoming)
-      return <Text style={[styles.status, { color: t.muted }]}>{tekst.venner.sendt}</Text>;
+      return <Text style={[styles.status, { color: t.muted }]}>{tekst.venner.alleredeForespurt}</Text>;
     if (finnes && finnes.incoming)
-      return <Knapp t={t} label={tekst.venner.godta} fylt onPress={() => godta(finnes.id)} disabled={busy} />;
+      return <Knapp t={t} label={tekst.venner.godta} fylt onPress={() => godtaFraSok(finnes.id)} disabled={busy} />;
     return <Knapp t={t} label={tekst.venner.leggTil} fylt onPress={() => sendForesporsel(treff.id)} disabled={busy} />;
   }
 
@@ -157,10 +170,7 @@ export default function FriendsScreen() {
         {busy && <ActivityIndicator color={t.muted} />}
         {!busy && sok.length > 0 && (
           <Pressable
-            onPress={() => {
-              setSok('');
-              setTreff(null);
-            }}
+            onPress={tomSok}
             accessibilityRole="button"
             accessibilityLabel={tekst.venner.tomSok}
             hitSlop={10}

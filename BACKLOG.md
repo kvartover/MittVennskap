@@ -30,7 +30,7 @@ Ting vi skal gjøre senere.
 
 ## Innlogging og oppsett
 - **Vurder ny e-posttjeneste uten sporing.** Brevo sporer åpning og lenketrykk i e-postene, og det kan ikke slås av i gratisplanen (bare for Enterprise). Sporingen er satt til anonym (29.12.2026), og det står i personvernerklæringen. Finn en tjeneste i EU der sporing kan slås av, før lansering. ⚠️ Personvern: vi skal ikke spore brukerne.
-- **Pakkeoppdateringer.** `expo-doctor` foreslår små oppdateringer av `expo`, `react-native` og `expo-secure-store`.
+- **Pakkeoppdateringer.** Expo foreslår små oppdateringer av `expo` (58.1.5), `expo-router`, `react-native` og noen flere. Prøvd 2.1.2027: med `expo` 58.1.5 krasjer `npm start` («WebSocket is not a constructor» i `@expo/ws-tunnel`), så alt ble satt tilbake. Vent på neste versjon av `expo` og prøv igjen med `npx expo install --fix`. Virker ikke `npm start`, sett tilbake med `git checkout package.json package-lock.json` og `npm ci`.
 - **Sårbarheter.** Sjekk hva `npm audit` melder om pakker med sårbarheter.
 - **Forny Brevo-nøkkelen for ukestatistikken før 29. desember 2027.** Nøkkelen `supabase-statistikk` (bare «Transactional email») utløper da. Lag en ny i Brevo og bytt verdien til `brevo_api_key` i Supabase Vault. Den utløper også etter 90 dager uten bruk.
 - **Gammelt Supabase-prosjekt** med «vennskap-rester». Sjekk det og slett det.
