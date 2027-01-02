@@ -3,7 +3,6 @@
 Ting vi skal gjøre senere.
 
 ## Funksjoner
-- **«Ikke søkbar» profil.** Brukeren kan velge at profilen ikke skal kunne finnes i søk (bryter i Innstillinger). Da blir man bare venn via invitasjonslenken eller QR-koden (laget 30.12.2026). ⚠️ Personvern.
 - **Favoritter.** Et hjerte på ting man vil låne senere, med en egen liste.
 - **Velg størrelse på rutene på «vennskap» (feeden).** Brukeren kan bytte mellom større og mindre ruter. To ruter i bredden er standard. Valget lagres på telefonen og huskes til neste gang.
 - **Søk og filter på Hjem.** Fritekstsøk, størrelse, og «ledig mellom to datoer».
@@ -19,11 +18,12 @@ Ting vi skal gjøre senere.
 - **«Gis bort» og kanskje «Til salgs»** (langt fram i tid). Egne seksjoner for ting man gir bort eller selger. «Til salgs» bryter med regelen i README om at det ikke skal være betaling mellom brukere, så den må avklares først.
 - **Velkomstmelding første gang man logger inn.** Forteller kort om abonnementsløsningen: hva som er gratis, hva som koster og hvor mye. Henger sammen med «Abonnement» under, men kan komme før, f.eks. med «appen er gratis nå».
 - **Abonnement**, for eksempel 5 venner gratis og betaling over det. Ikke i første versjon. Detaljene er ikke avklart.
+  - **Belønning til testere.** Takk for hjelpen, f.eks. gratis abonnement. Ikke avklart hvor lenge (en periode eller «livet ut»). Skal også stå i testpakken.
 
 ## Trygghet
 - **Hindre misbruk og «shady» bruk.** Appen skal ikke kunne brukes til noe annet enn utlån mellom venner. Bilder må kunne sjekkes (verifisering av bilder). Hvordan er ikke avklart, for eksempel melde fra om bilder eller ting, og/eller automatisk sjekk av bilder. ⚠️ Personvern: automatisk sjekk betyr at bildene sendes til en tjeneste. Den må i så fall ligge i EU og stå i personvernerklæringen.
 - **Hindre bots.** Falske kontoer og automatiserte innlogginger skal ikke slippe inn. Hvordan er ikke avklart.
-- **Ekte venner, ingen popularitet.** Folk skal være trygge på at de er venner med egne venner. Det skal ikke bli en «popularitetsgreie»: ingen kan se andres venner, og det skal ikke vises antall venner eller noen rangering. At venner ikke ser hverandres venner er ordnet i databasen, og det er testet med tre kontoer 29. desember 2026 (også at man ikke ser profiler, ting, lån eller bilder fra ikke-venner). Henger sammen med «‹Ikke søkbar› profil».
+- **Ekte venner, ingen popularitet.** Folk skal være trygge på at de er venner med egne venner. Det skal ikke bli en «popularitetsgreie»: ingen kan se andres venner, og det skal ikke vises antall venner eller noen rangering. At venner ikke ser hverandres venner er ordnet i databasen, og det er testet med tre kontoer 29. desember 2026 (også at man ikke ser profiler, ting, lån eller bilder fra ikke-venner). «Søkbar profil» kan slås av i Innstillinger (laget 2.1.2027).
 
 ## Ikke avklart
 - **Ansvar ved lån.** Forslaget er at eieren setter vilkår per ting, og at låneren bekrefter dem ved forespørsel. Mulig tekst i vilkårene (fra det gamle prosjektet): avtalen er mellom de to vennene, og appen er ikke ansvarlig for skade, tap eller uenighet.

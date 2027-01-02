@@ -27,7 +27,8 @@ export default function SettingsScreen() {
   const [utseende, setUtseende] = useState<Utseende>('auto');
   const [avatar, setAvatar] = useState<string | null>(null);
   // Det som er lagret, så vi vet om noe er endret.
-  const [fra, setFra] = useState({ username: lagretBrukernavn ?? '', displayName: null as string | null, bio: '' });
+  const [sokbar, setSokbar] = useState(true);
+  const [fra, setFra] = useState({ username: lagretBrukernavn ?? '', displayName: null as string | null, bio: '', sokbar: true });
   const [tillatForlat, setTillatForlat] = useState(false);
 
   useEffect(() => {
@@ -44,13 +45,14 @@ export default function SettingsScreen() {
     if (!userId) return;
     supabase
       .from('profiles')
-      .select('display_name, bio, avatar_path')
+      .select('display_name, bio, avatar_path, sokbar')
       .eq('id', userId)
       .single()
       .then(({ data }) => {
         setBio(data?.bio ?? '');
         setAvatar(data?.avatar_path ?? null);
-        setFra((f) => ({ ...f, displayName: data?.display_name ?? null, bio: data?.bio ?? '' }));
+        setSokbar(data?.sokbar ?? true);
+        setFra((f) => ({ ...f, displayName: data?.display_name ?? null, bio: data?.bio ?? '', sokbar: data?.sokbar ?? true }));
         if (data?.display_name) {
           setVisNavn(true);
           setNavn(data.display_name);
@@ -66,7 +68,8 @@ export default function SettingsScreen() {
 
   const nyttNavn = visNavn ? navn.trim().slice(0, 60) : null;
   const nyBio = bio.trim().slice(0, 300);
-  const endret = username !== fra.username || nyttNavn !== fra.displayName || nyBio !== fra.bio.trim();
+  const endret =
+    username !== fra.username || nyttNavn !== fra.displayName || nyBio !== fra.bio.trim() || sokbar !== fra.sokbar;
 
   // Bytte av brukernavn må bekreftes.
   function bekreftBrukernavn() {
@@ -90,14 +93,14 @@ export default function SettingsScreen() {
     setMelding(null);
     const { error } = await supabase
       .from('profiles')
-      .update({ username, display_name: nyttNavn, bio: nyBio || null })
+      .update({ username, display_name: nyttNavn, bio: nyBio || null, sokbar })
       .eq('id', userId);
     setBusy(false);
     if (error) {
       setMelding(error.code === '23505' ? tekst.brukernavn.tatt : tekst.felles.noeGikkGalt);
       return false;
     }
-    setFra({ username, displayName: nyttNavn, bio: nyBio });
+    setFra({ username, displayName: nyttNavn, bio: nyBio, sokbar });
     setMelding(tekst.innstillinger.lagret);
     await reloadProfile();
     return true;
@@ -177,6 +180,22 @@ export default function SettingsScreen() {
           />
         </View>
         <Text style={[styles.help, { color: t.muted }]}>{tekst.innstillinger.brukernavnHjelp}</Text>
+      </View>
+
+      <View style={styles.group}>
+        <View style={styles.switchRow}>
+          <Text style={[styles.label, styles.switchLabel, { color: t.text }]}>{tekst.innstillinger.sokbar}</Text>
+          <Switch
+            value={sokbar}
+            onValueChange={setSokbar}
+            trackColor={{ true: t.fill, false: t.border }}
+            thumbColor={sokbar ? (t.accent === t.fill ? t.text : t.accent) : undefined}
+            accessibilityLabel={tekst.innstillinger.sokbar}
+          />
+        </View>
+        <Text style={[styles.help, { color: t.muted }]}>
+          {sokbar ? tekst.innstillinger.sokbarHjelp : tekst.innstillinger.ikkeSokbarHjelp}
+        </Text>
       </View>
 
       <View style={styles.group}>

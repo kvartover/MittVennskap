@@ -10,7 +10,7 @@ export const tekst = {
     loginLenke: 'Slik tar vi vare på dataene dine',
     tittel: 'Personvern',
     lukk: 'Lukk',
-    oppdatert: 'Sist oppdatert 30. desember 2026',
+    oppdatert: 'Sist oppdatert 2. januar 2027',
     // Ansvarlig: endres til organisasjonsnavn når det finnes.
     deler: [
       {
@@ -26,7 +26,7 @@ export const tekst = {
         overskrift: 'Hva vi lagrer',
         tekst:
           '• Innlogging: e-postadressen din. Når du logger inn med Google, får vi også navnet ditt og en lenke til profilbildet ditt hos Google. Dette lagres av innloggingstjenesten og vises ikke for andre, men navnet foreslås hvis du velger å vise fullt navn. Når du logger inn med Apple, får vi bare e-postadressen. Velger du «Skjul e-postadressen min», får vi en anonym adresse fra Apple i stedet for din egen. Når du logger inn med e-post, får du en engangskode på e-post. Vi bruker ikke passord.\n' +
-          '• Profil: brukernavnet ditt. Profilbilde (eget bilde eller symbol), fullt navn og «Om deg» bare hvis du selv legger det inn.\n' +
+          '• Profil: brukernavnet ditt og om du kan finnes i søk. Profilbilde (eget bilde eller symbol), fullt navn og «Om deg» bare hvis du selv legger det inn.\n' +
           '• Gamle brukernavn: bytter du brukernavn, holder vi av det gamle i 30 dager, så ingen andre kan ta det og utgi seg for å være deg.\n' +
           '• Venner: hvem du er venn med, venneforespørsler og invitasjonslenken din. Lenken er en tilfeldig kode som slutter å virke etter 7 dager, eller når du lager en ny.\n' +
           '• Ting: bilder, navn, kategori, størrelse, merke, notater, vilkår, maks lånetid og datoer du har blokkert.\n' +
@@ -40,7 +40,7 @@ export const tekst = {
       {
         overskrift: 'Hvem som ser hva',
         tekst:
-          '• Alle som er logget inn kan finne deg på brukernavnet ditt i søk. De ser bare brukernavnet.\n' +
+          '• Alle som er logget inn kan finne deg på brukernavnet ditt i søk, med mindre du slår av «Søkbar profil» i Innstillinger. De ser bare brukernavnet.\n' +
           '• Bare vennene dine ser profilen din (også profilbildet), tingene dine og bildene dine.\n' +
           '• Den som får invitasjonslenken din, ser brukernavnet ditt og kan sende deg en venneforespørsel. Du bestemmer selv om du vil godta den.\n' +
           '• Bare du og den andre i et lån ser lånet og meldingene.\n' +
@@ -334,6 +334,9 @@ export const tekst = {
     fjernBilde: 'Fjern profilbilde',
     brukernavn: 'Brukernavn',
     brukernavnHjelp: '3–30 tegn: små bokstaver, tall, _ og punktum.',
+    sokbar: 'Søkbar profil',
+    sokbarHjelp: 'Andre kan finne deg på brukernavnet ditt.',
+    ikkeSokbarHjelp: 'Ingen kan finne deg i søk. Du kan bare bli lagt til via invitasjonslenken eller QR-koden din.',
     visNavn: 'Vis fullt navn til venner',
     visNavnHjelp: 'Bare vennene dine ser det. Andre ser bare brukernavnet.',
     navn: 'For- og etternavn',
