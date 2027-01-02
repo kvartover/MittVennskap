@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../components/Tekst';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,7 +11,7 @@ import { tekst } from '../lib/tekster';
 import { bildeLenker } from '../lib/bilder';
 import TingRutenett, { type Ting } from '../components/TingRutenett';
 import Avatar from '../components/Avatar';
-import ProfilbildeValg from '../components/ProfilbildeValg';
+import { ProfilbildeArk } from '../components/ProfilbildeValg';
 
 
 export default function ProfileScreen() {
@@ -149,29 +149,19 @@ export default function ProfileScreen() {
       ) : (
         <TingRutenett ting={visning} lenker={lenker} utlant={fane === 'skap' ? new Set(utlant.map((x) => x.id)) : undefined} />
       )}
-      <Modal visible={visBilde} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setVisBilde(false)}>
-        <ScrollView style={{ backgroundColor: t.bg }} contentContainerStyle={styles.ark}>
-          <View style={styles.arkTopp}>
-            <Text style={[styles.arkTittel, { color: t.text }]}>{tekst.innstillinger.profilbilde}</Text>
-            <Pressable onPress={() => setVisBilde(false)} accessibilityRole="button" hitSlop={10}>
-              <Text style={[styles.arkFerdig, { color: t.accent }]}>{tekst.profil.ferdig}</Text>
-            </Pressable>
-          </View>
-          <Text style={[styles.small, styles.arkHjelp, { color: t.muted }]}>{tekst.innstillinger.profilbildeHjelp}</Text>
-          <ProfilbildeValg avatar={avatar} onEndret={setAvatar} navn={forbokstav} storrelse={200} sentrert />
-        </ScrollView>
-      </Modal>
+      <ProfilbildeArk
+        synlig={visBilde}
+        onLukk={() => setVisBilde(false)}
+        avatar={avatar}
+        onEndret={setAvatar}
+        navn={forbokstav}
+      />
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   navnKnapp: { alignItems: 'center', gap: 6 },
-  ark: { padding: 24, gap: 16 },
-  arkTopp: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  arkTittel: { fontSize: 18, fontWeight: '700' },
-  arkFerdig: { fontSize: 16, fontWeight: '600' },
-  arkHjelp: { textAlign: 'center' },
   container: { paddingHorizontal: 20, paddingBottom: 32, gap: 22 },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   overskrift: { fontFamily: logoFont, fontWeight: 'normal', fontSize: 28, lineHeight: 40 },

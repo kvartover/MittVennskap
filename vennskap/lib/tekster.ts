@@ -100,6 +100,7 @@ export const tekst = {
     plassholder: 'brukernavn',
     tatt: 'Det brukernavnet er tatt. Prøv et annet.',
     knapp: 'Det er meg!',
+    alder: 'Jeg er 16 år eller eldre',
   },
   hjem: {
     tittelStart: 'i mine ',
@@ -329,6 +330,7 @@ export const tekst = {
     tittel: 'Innstillinger',
     profilbilde: 'Profilbilde',
     profilbildeHjelp: 'Bare vennene dine ser det.',
+    endreProfilbilde: 'Endre profilbilde',
     velgBilde: 'Ta eller velg bilde',
     ellerSymbol: 'Eller velg et symbol:',
     fjernBilde: 'Fjern profilbilde',

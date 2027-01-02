@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Text } from './Tekst';
 import Avatar, { Symbol, VALGBARE_SYMBOLER, symbolNavn } from './Avatar';
@@ -164,7 +164,43 @@ export default function ProfilbildeValg({
   );
 }
 
+// Arket som åpnes når man trykker på profilbildet (på profilen og i Innstillinger).
+// Valgene ligger her og ikke rett i Innstillinger, så man ikke endrer bildet ved et uhell.
+export function ProfilbildeArk({
+  synlig,
+  onLukk,
+  avatar,
+  onEndret,
+  navn,
+}: {
+  synlig: boolean;
+  onLukk: () => void;
+  avatar: string | null;
+  onEndret: (ny: string | null) => void;
+  navn: string;
+}) {
+  const t = useTheme();
+  return (
+    <Modal visible={synlig} animationType="slide" presentationStyle="pageSheet" onRequestClose={onLukk}>
+      <ScrollView style={{ backgroundColor: t.bg }} contentContainerStyle={styles.ark}>
+        <View style={styles.arkTopp}>
+          <Text style={[styles.arkTittel, { color: t.text }]}>{tekst.innstillinger.profilbilde}</Text>
+          <Pressable onPress={onLukk} accessibilityRole="button" hitSlop={10}>
+            <Text style={[styles.arkFerdig, { color: t.accent }]}>{tekst.profil.ferdig}</Text>
+          </Pressable>
+        </View>
+        <Text style={[styles.hjelp, styles.tekstMidt, { color: t.muted }]}>{tekst.innstillinger.profilbildeHjelp}</Text>
+        <ProfilbildeValg avatar={avatar} onEndret={onEndret} navn={navn} storrelse={200} sentrert />
+      </ScrollView>
+    </Modal>
+  );
+}
+
 const styles = StyleSheet.create({
+  ark: { padding: 24, gap: 16 },
+  arkTopp: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  arkTittel: { fontSize: 18, fontWeight: '700' },
+  arkFerdig: { fontSize: 16, fontWeight: '600' },
   wrap: { gap: 8 },
   rad: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4 },
   sentrert: { alignItems: 'center', gap: 20, marginBottom: 8 },

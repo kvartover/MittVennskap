@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import * as Application from 'expo-application';
-import ProfilbildeValg from '../components/ProfilbildeValg';
+import Avatar from '../components/Avatar';
+import { ProfilbildeArk } from '../components/ProfilbildeValg';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { Text, TextInput } from '../components/Tekst';
 import { Personvern } from '../components/Personvern';
@@ -26,6 +27,7 @@ export default function SettingsScreen() {
   const [melding, setMelding] = useState<string | null>(null);
   const [utseende, setUtseende] = useState<Utseende>('auto');
   const [avatar, setAvatar] = useState<string | null>(null);
+  const [visBilde, setVisBilde] = useState(false);
   // Det som er lagret, så vi vet om noe er endret.
   const [sokbar, setSokbar] = useState(true);
   const [fra, setFra] = useState({ username: lagretBrukernavn ?? '', displayName: null as string | null, bio: '', sokbar: true });
@@ -162,7 +164,22 @@ export default function SettingsScreen() {
       <View style={styles.group}>
         <Text style={[styles.label, { color: t.text }]}>{tekst.innstillinger.profilbilde}</Text>
         <Text style={[styles.help, { color: t.muted }]}>{tekst.innstillinger.profilbildeHjelp}</Text>
-        <ProfilbildeValg avatar={avatar} onEndret={setAvatar} navn={visNavn && navn ? navn : username} storrelse={72} />
+        <Pressable
+          onPress={() => setVisBilde(true)}
+          accessibilityRole="button"
+          accessibilityLabel={tekst.innstillinger.endreProfilbilde}
+          style={({ pressed }) => [styles.bildeRad, { transform: [{ scale: pressed ? 0.97 : 1 }] }]}
+        >
+          <Avatar sti={avatar} navn={visNavn && navn ? navn : username} storrelse={72} />
+          <Text style={[styles.bildeLenke, { color: t.accent }]}>{tekst.innstillinger.endreProfilbilde}</Text>
+        </Pressable>
+        <ProfilbildeArk
+          synlig={visBilde}
+          onLukk={() => setVisBilde(false)}
+          avatar={avatar}
+          onEndret={setAvatar}
+          navn={visNavn && navn ? navn : username}
+        />
       </View>
 
       <View style={styles.group}>
@@ -344,6 +361,8 @@ const styles = StyleSheet.create({
   },
   at: { fontSize: 16, marginRight: 2 },
   input: { flex: 1, fontSize: 16, height: '100%' },
+  bildeRad: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4, alignSelf: 'flex-start' },
+  bildeLenke: { fontSize: 15, fontWeight: '600' },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   switchLabel: { flex: 1 },
   segment: { flexDirection: 'row', borderRadius: 14, borderWidth: 1, padding: 4, gap: 4 },

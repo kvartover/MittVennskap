@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Text, TextInput } from '../components/Tekst';
 import { signOut, slettKonto } from '../lib/auth';
 import { supabase } from '../lib/supabase';
@@ -17,7 +18,10 @@ export default function UsernameScreen({ userId, onDone }: { userId: string; onD
 
   const [tatt, setTatt] = useState(false);
 
-  const ok = VALID.test(username) && !tatt;
+  // Aldersgrense 16 år. Bare bekreftelsen kreves, alderen lagres ikke (personvern).
+  const [over16, setOver16] = useState(false);
+
+  const ok = VALID.test(username) && !tatt && over16;
 
   // Sjekk om brukernavnet er ledig mens man skriver (litt etter siste tastetrykk).
   useEffect(() => {
@@ -95,6 +99,17 @@ export default function UsernameScreen({ userId, onDone }: { userId: string; onD
         )}
 
         <Pressable
+          onPress={() => setOver16((v) => !v)}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: over16 }}
+          hitSlop={8}
+          style={styles.alder}
+        >
+          <Ionicons name={over16 ? 'checkbox' : 'square-outline'} size={24} color={over16 ? t.accent : t.muted} />
+          <Text style={[styles.alderTekst, { color: t.text }]}>{tekst.brukernavn.alder}</Text>
+        </Pressable>
+
+        <Pressable
           onPress={save}
           disabled={!ok || busy}
           accessibilityRole="button"
@@ -134,6 +149,8 @@ const styles = StyleSheet.create({
   at: { fontSize: 17, marginRight: 2 },
   input: { flex: 1, fontSize: 17, height: '100%' },
   error: { fontSize: 14 },
+  alder: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 },
+  alderTekst: { fontSize: 15 },
   button: { height: 54, marginTop: 12, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
   buttonText: { fontSize: 16, fontWeight: '600' },
 });
