@@ -2,6 +2,9 @@
 
 Ting vi skal gjøre senere.
 
+## Må testes
+- **Fjerne venn under lån.** Prøv å fjerne en venn mens dere har et lån som pågår eller er godkjent. Da skal det komme «Dere har et lån som pågår», og vennskapet skal bli stående (laget 2.1.2027, SQL kjørt). Krever at smw først godtar venneforespørselen.
+
 ## Funksjoner
 - **Favoritter.** Et hjerte på ting man vil låne senere, med en egen liste.
 - **Velg størrelse på rutene på «vennskap» (feeden).** Brukeren kan bytte mellom større og mindre ruter. To ruter i bredden er standard. Valget lagres på telefonen og huskes til neste gang.
@@ -13,7 +16,17 @@ Ting vi skal gjøre senere.
 - **Engelsk.** Legges til i `vennskap/lib/tekster.ts`. Appen velger språk ut fra telefonens innstilling, trolig med `expo-localization`.
   - **E-postene på engelsk.** Supabase har bare én mal per e-posttype. Appen lagrer brukerens språk (`no`/`en`) på kontoen, og malene viser norsk eller engelsk ut fra det. Test om det også virker i emnefeltet. ⚠️ Personvern: språket er en ekstra opplysning om brukeren og må nevnes i personvernerklæringen.
 - **Skjul en venns ting fra feeden.** Man kan skjule en venns ting fra sin egen feed uten å fjerne vennskapet. Vennen ser fortsatt dine ting og får ikke beskjed. Man kan angre når som helst.
-- **Push-varsler på telefonen.** Varsel på låseskjermen ved venneforespørsel, låneforespørsel, godkjent lån, «levert tilbake» og påminnelse om retur (se README). Krever ekte testversjon (ikke Expo Go). ⚠️ Personvern: vi må lagre en varslingsnøkkel per telefon, og den må slettes ved utlogging og sletting av konto. Varslene bør ikke vise detaljer på låseskjermen uten at brukeren vil.
+- **Varsler: bjelle i appen og push-varsler på telefonen.**
+  - **Bjelle i appen.** Et bjelle-ikon med en liste over varslene. Den kan ikke slås av, så ingen går glipp av en påminnelse.
+  - **Push-varsler** på låseskjermen ved venneforespørsel, låneforespørsel, godkjent lån og «levert tilbake» (se README). Krever ekte testversjon (ikke Expo Go).
+  - **Påminnelser om retur:**
+    - Utlåner, dagen før: tingen skal leveres tilbake i morgen.
+    - Utlåner, samme dag: «Husk å merke utlånet som levert».
+    - Låner, dagen før: tingen skal leveres tilbake i morgen.
+    - Låner, samme dag: «Husk å levere tilbake».
+  - **Varslingsinnstillinger.** Push-varslene kan slås av og på i Innstillinger. Bjellevarslene kan ikke slås av.
+  - **Ikke avklart:** tidspunkt på dagen (f.eks. kl. 09). Hopp over «dagen før» når lånet bare varer én dag? Varsel dagen etter hvis tingen ikke er merket som levert?
+  - ⚠️ Personvern: vi må lagre en varslingsnøkkel per telefon, og den må slettes ved utlogging og sletting av konto. Skal stå i personvernerklæringen. Varslene bør ikke vise detaljer på låseskjermen uten at brukeren vil.
 - **Vennegrupper** (kanskje). I første versjon ser alle venner alt.
 - **«Gis bort» og kanskje «Til salgs»** (langt fram i tid). Egne seksjoner for ting man gir bort eller selger. «Til salgs» bryter med regelen i README om at det ikke skal være betaling mellom brukere, så den må avklares først.
 - **Abonnement**, for eksempel 5 venner gratis og betaling over det. Ikke i første versjon. Detaljene er ikke avklart.

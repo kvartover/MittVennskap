@@ -2,6 +2,34 @@
 
 Nyeste oppføring øverst.
 
+## 2027-01-02
+- **Gjort:**
+  - **Søkbar profil** (`013_ikke_sokbar.sql`, kjørt og testet). En bryter i Innstillinger. Er den av, finnes man ikke i søk og kan bare legges til via invitasjonslenken eller QR-koden. Personvernerklæringen er oppdatert (sist oppdatert 2. januar 2027).
+  - **Aldersgrense 16 år.** Nye brukere krysser av for «Jeg er 16 år eller eldre» på brukernavnsiden. Ingenting lagres. Testet.
+  - **Profilbilde i Innstillinger.** Velges i det samme arket som på profilen, så man ikke bytter ved et uhell. Testet.
+  - **Velkomstmelding** etter at en ny bruker har valgt brukernavn. Testet. Teksten skal sees over (backlog).
+  - **Innlogging:** feilmeldingen er rød, teksten sier «utløpt» i stedet for «for gammel», «Send kode» teller ned i stedet for å vise Supabase sin engelske ventemelding, og «Logg inn» krever alle 8 sifrene.
+  - **Sperrede brukernavn** (`014_sperrede_brukernavn.sql`, kjørt og testet). Reserverte navn og stygge ord står i tabellen `sperrede_brukernavn` i Supabase, og der kan listen endres. Et sperret navn gir samme beskjed som et tatt navn.
+  - **Venner-siden:** en ✕ tømmer søket, søket tømmes etter en sendt forespørsel, og et treff du allerede har spurt viser «Venn allerede forespurt».
+  - **Kan ikke fjerne en venn under et lån** (`015_venn_med_aktivt_lan.sql`, kjørt). Gjelder lån som er godkjent eller pågår. Ikke testet i appen.
+  - **TestFlight bygg 7** er bygget og sendt til App Store Connect. Det har alt over, bortsett fra endringene på venner-siden og beskjeden om å fjerne en venn under lån (de kom etter bygget). Regelen i databasen gjelder likevel.
+  - **Pakkeoppdatering prøvd og satt tilbake:** `expo` 58.1.5 gjorde at `npm start` krasjet. Vi venter på neste versjon (står i backlog).
+  - **Backlog:** ny seksjon «Må testes», varslene er beskrevet (bjelle i appen, push-varsler og påminnelser om retur), og belønning til testere står under «Abonnement».
+- **Status:**
+  - Alt er pushet.
+  - Bygg 7 er ferdig på EAS og sendt til Apple. Bygg 6 trenger ikke gis til testerne.
+  - Du og smw er ikke venner nå (du har fjernet smw under testing). Derfor viser lånet ditt «En venn». Forespørselen til smw venter.
+- **Neste:**
+  - smw godtar venneforespørselen. Test så å fjerne smw mens lånet pågår (står under «Må testes»).
+  - Legg bygg 7 til den eksterne gruppen, og test invitasjonslenken med smw.
+  - Send testpakken. Bestem først hvor lenge belønningen til testerne skal vare.
+  - Neste sak fra backloggen, f.eks. varslene eller at Apple-innloggingen trekkes tilbake når en konto slettes.
+- **Åpne spørsmål:**
+  - Varsler: tidspunkt på dagen, om «dagen før» skal hoppes over for lån på én dag, og om det skal komme et varsel når en retur er forsinket.
+  - Hvor lenge skal belønningen til testerne vare?
+  - Skal oppstartspåminnelsen også si «skann den nye QR-koden»?
+  - Skal gamle ting med vilkåret «Maks to uker» få maks lånetid 14 dager automatisk (SQL)?
+
 ## 2026-12-30 (kveld)
 - **Gjort:**
   - **TestFlight bygg 6** er bygget av Claude (EAS, ferdig kl. 16.03) og sendt til App Store Connect. Det inneholder alt fra i dag: invitasjonslenke og QR-kode, profilbilde, versjonslinje, kalender, bekreftelser og mer.
