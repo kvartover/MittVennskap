@@ -155,6 +155,19 @@ export default function FriendsScreen() {
           style={[styles.searchInput, { color: t.text }]}
         />
         {busy && <ActivityIndicator color={t.muted} />}
+        {!busy && sok.length > 0 && (
+          <Pressable
+            onPress={() => {
+              setSok('');
+              setTreff(null);
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={tekst.venner.tomSok}
+            hitSlop={10}
+          >
+            <Ionicons name="close-circle" size={20} color={t.muted} />
+          </Pressable>
+        )}
       </View>
 
       {treff === 'ingen' && <Text style={[styles.muted, { color: t.muted }]}>{tekst.venner.ikkeFunnet}</Text>}

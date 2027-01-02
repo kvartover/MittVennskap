@@ -207,6 +207,7 @@ export const tekst = {
   },
   venner: {
     tittel: 'venner',
+    tomSok: 'Tøm søket',
     sok: 'Søk etter brukernavn',
     ikkeFunnet: 'Fant ingen med det brukernavnet.',
     leggTil: 'Legg til',
